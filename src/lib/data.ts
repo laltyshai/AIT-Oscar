@@ -9,16 +9,29 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { personKey, tidyName } from "./names";
+import {
+  DEMO,
+  DEMO_PEOPLE,
+  demoAddPerson,
+  demoCategories,
+  demoConfig,
+  demoLoadPicks,
+  demoOwnPerson,
+  demoResults,
+  demoSavePick,
+} from "./demo";
 import type { Category, DirectoryEntry, EventConfig, NomineeType, Person, Results } from "./types";
 
 export type Round = "nominations" | "votes";
 
 export async function loadConfig(): Promise<EventConfig | null> {
+  if (DEMO) return demoConfig();
   const s = await getDoc(doc(db, "config", "event"));
   return s.exists() ? (s.data() as EventConfig) : null;
 }
 
 export async function loadCategories(includeArchived = false): Promise<Category[]> {
+  if (DEMO) return demoCategories();
   const s = await getDocs(collection(db, "categories"));
   return s.docs
     .map((d): Category => {
@@ -44,6 +57,7 @@ export interface Directory {
 }
 
 export async function loadDirectory(): Promise<Directory> {
+  if (DEMO) return { people: DEMO_PEOPLE, aliases: {} };
   const s = await getDoc(doc(db, "directory", "approved"));
   if (!s.exists()) return { people: [], aliases: {} };
   const d = s.data();
@@ -52,6 +66,7 @@ export async function loadDirectory(): Promise<Directory> {
 
 /** Results are only readable once the reveal time has passed; returns null before that. */
 export async function loadResults(): Promise<Results | null> {
+  if (DEMO) return demoResults();
   try {
     const s = await getDoc(doc(db, "results", "final"));
     return s.exists() ? (s.data() as Results) : null;
@@ -62,6 +77,7 @@ export async function loadResults(): Promise<Results | null> {
 
 /** This voter's existing picks for a round, keyed by category id. */
 export async function loadMyPicks(uid: string, round: Round, cats: Category[]): Promise<Record<string, string>> {
+  if (DEMO) return demoLoadPicks(round);
   const out: Record<string, string> = {};
   await Promise.all(
     cats.map(async (c) => {
@@ -74,6 +90,7 @@ export async function loadMyPicks(uid: string, round: Round, cats: Category[]): 
 
 /** A person the voter wrote in themselves (still pending), so their ballot can show the name. */
 export async function loadOwnPerson(personId: string): Promise<(DirectoryEntry & { status: Person["status"] }) | null> {
+  if (DEMO) return demoOwnPerson(personId);
   try {
     const s = await getDoc(doc(db, "people", personId));
     if (!s.exists()) return null;
@@ -102,6 +119,13 @@ export async function saveNomination(
   pick: { existingId: string } | { newPerson: NewPerson },
   previousPickId?: string,
 ): Promise<string> {
+  if (DEMO) {
+    if ("existingId" in pick) {
+      demoSavePick("nominations", catId, pick.existingId);
+      return pick.existingId;
+    }
+    return demoAddPerson(catId, pick.newPerson);
+  }
   const batch = writeBatch(db);
   let personId: string;
   if ("existingId" in pick) {
@@ -159,11 +183,13 @@ async function freeOwnPersonId(uid: string, catId: string): Promise<string> {
 }
 
 export async function saveVote(uid: string, catId: string, personId: string): Promise<void> {
+  if (DEMO) return demoSavePick("votes", catId, personId);
   const batch = writeBatch(db);
   batch.set(doc(db, "categories", catId, "votes", uid), { personId, updatedAt: serverTimestamp() });
   await batch.commit();
 }
 
 export async function clearPick(uid: string, catId: string, round: Round): Promise<void> {
+  if (DEMO) return demoSavePick(round, catId, null);
   await deleteDoc(doc(db, "categories", catId, round, uid));
 }

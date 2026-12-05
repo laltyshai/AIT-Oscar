@@ -1,27 +1,38 @@
 import { initializeApp } from "firebase/app";
-import { connectAuthEmulator, getAuth, onAuthStateChanged, signInAnonymously, type User } from "firebase/auth";
+import {
+  connectAuthEmulator,
+  getAuth,
+  inMemoryPersistence,
+  initializeAuth,
+  onAuthStateChanged,
+  signInAnonymously,
+  type User,
+} from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import { DEMO } from "./demo";
 
 const env = import.meta.env;
 
+// In demo mode nothing talks to Firebase; placeholder values just keep the SDK from complaining.
 export const app = initializeApp({
-  apiKey: env.VITE_FIREBASE_API_KEY,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: env.VITE_FIREBASE_PROJECT_ID,
-  appId: env.VITE_FIREBASE_APP_ID,
+  apiKey: env.VITE_FIREBASE_API_KEY || "demo-key",
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "demo-winter-awards.firebaseapp.com",
+  projectId: env.VITE_FIREBASE_PROJECT_ID || "demo-winter-awards",
+  appId: env.VITE_FIREBASE_APP_ID || "demo-app",
 });
 
 export const usingEmulators = env.VITE_USE_EMULATORS === "true";
 
-if (!usingEmulators && env.VITE_RECAPTCHA_SITE_KEY) {
+if (!DEMO && !usingEmulators && env.VITE_RECAPTCHA_SITE_KEY) {
   initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider(env.VITE_RECAPTCHA_SITE_KEY),
     isTokenAutoRefreshEnabled: true,
   });
 }
 
-export const auth = getAuth(app);
+// Demo mode: memory-only auth, so it never restores a saved login or contacts Google.
+export const auth = DEMO ? initializeAuth(app, { persistence: inMemoryPersistence }) : getAuth(app);
 export const db = getFirestore(app);
 
 if (usingEmulators) {
@@ -41,6 +52,7 @@ export function currentUser(): Promise<User | null> {
 
 /** The voter's identity: an anonymous account remembered by this browser. */
 export async function ensureVoter(): Promise<User> {
+  if (DEMO) return { uid: "demo-voter", isAnonymous: true } as User;
   const u = await currentUser();
   if (u) return u;
   const cred = await signInAnonymously(auth);

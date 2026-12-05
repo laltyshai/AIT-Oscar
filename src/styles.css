@@ -1488,3 +1488,74 @@ main {
     animation: none !important;
   }
 }
+
+/* ---------- demo mode bar (only when the site runs without Firebase) ---------- */
+.demo-bar {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 0.55rem 0.7rem 0.55rem 1.1rem;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.875rem;
+  box-shadow: 0 12px 30px -10px rgba(18, 38, 58, 0.55);
+}
+
+.demo-bar-text strong {
+  color: #ffd76a;
+}
+
+.demo-bar-phases {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.demo-bar-phases button,
+.demo-bar-link,
+.demo-bar-min {
+  font: 600 0.85rem var(--body);
+  border: 0;
+  cursor: pointer;
+}
+
+.demo-bar-phases button {
+  min-height: 34px;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--white);
+}
+
+.demo-bar-phases button.is-on {
+  background: var(--berry);
+}
+
+.demo-bar-link {
+  background: none;
+  color: #c9d6e2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0.2rem;
+}
+
+.demo-bar :focus-visible {
+  outline-color: #ffd76a;
+}
+
+.demo-bar.demo-bar-min {
+  width: auto;
+  padding: 0.5rem 1rem;
+  color: #ffd76a;
+}

@@ -3,6 +3,8 @@ import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { EventProvider, useEvent } from "./hooks/useEvent";
 import { SnowCap } from "./components/SnowEdge";
 import ChristmasLights from "./components/ChristmasLights";
+import DemoBar from "./components/DemoBar";
+import { DEMO } from "./lib/demo";
 import Home from "./pages/Home";
 import Nominate from "./pages/Nominate";
 import Vote from "./pages/Vote";
@@ -72,6 +74,7 @@ function VoterShell() {
           </Routes>
         )}
       </main>
+      {DEMO && <DemoBar />}
       <footer className="footer">
         <SnowCap />
         <p>Your ballot is remembered by this browser. You can change it until the round closes.</p>

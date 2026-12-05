@@ -1,6 +1,7 @@
 # Builds the site and publishes it to GitHub Pages on every push to main.
-# One-time setup: Settings → Pages → Source: "GitHub Actions",
-# and the Firebase values under Settings → Secrets and variables → Actions (see README).
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+# Optional: the Firebase values under Settings → Secrets and variables → Actions (see README);
+# until they exist the site is published as a demo with sample data.
 name: Deploy to GitHub Pages
 
 on:
@@ -29,14 +30,14 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Check the Firebase settings are present
+      # Without Firebase secrets the site is built in demo mode (sample data, saved only in the
+      # visitor's browser). Add the secrets later and the next run builds the real version.
+      - name: Check for Firebase settings
         env:
           API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-          PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
         run: |
-          if [ -z "$API_KEY" ] || [ -z "$PROJECT_ID" ]; then
-            echo "::error::Add the VITE_FIREBASE_* secrets under Settings → Secrets and variables → Actions (see README)."
-            exit 1
+          if [ -z "$API_KEY" ]; then
+            echo "::warning::No VITE_FIREBASE_* secrets found, so this is a DEMO build. Add them under Settings → Secrets and variables → Actions to go live (see README)."
           fi
 
       - run: npm ci

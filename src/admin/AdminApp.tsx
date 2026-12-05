@@ -14,6 +14,7 @@ import Shortlist from "./Shortlist";
 import Publish from "./Publish";
 import "./admin.css";
 import { SEAL } from "../lib/asset";
+import { DEMO } from "../lib/demo";
 
 interface AdminState {
   config: EventConfig | null;
@@ -35,6 +36,27 @@ export function useAdmin(): AdminState {
 }
 
 export default function AdminApp() {
+  if (DEMO) return <DemoAdminNotice />;
+  return <RealAdminApp />;
+}
+
+function DemoAdminNotice() {
+  return (
+    <div className="admin admin-gate">
+      <img src={SEAL} alt="" width={56} height={56} />
+      <h1>Organiser dashboard</h1>
+      <p>
+        This copy of the site is a demo with sample data, so there's no dashboard yet. Once the site is connected to Firebase, organisers
+        sign in here to add nominations, approve names, build the shortlist, watch the statistics and publish the results.
+      </p>
+      <Link to="/" className="btn btn-primary">
+        Back to the voting site
+      </Link>
+    </div>
+  );
+}
+
+function RealAdminApp() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [allowed, setAllowed] = useState<boolean | null>(null);
 

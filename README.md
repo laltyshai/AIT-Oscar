@@ -58,6 +58,20 @@ Merged people keep `mergedInto`. Every tally follows the chain, so votes for "Ai
 
 Optional: **App Check.** Create a reCAPTCHA v3 key, register it under App Check in the console, put the site key in `VITE_RECAPTCHA_SITE_KEY`, and enforce App Check for Firestore once you've seen traffic come through.
 
+## Demo mode (no Firebase needed)
+
+If the build has no Firebase API key, the site runs as a **demo**: sample nominations and people,
+and every visitor's nominations and votes are kept only in their own browser. A small "Demo" bar at the
+bottom switches the whole site between **Nominations**, **Final vote** and **Results**, so every screen
+can be shown. The organiser page only shows a note in demo mode. Useful for showing the design before
+Firebase is set up; just enable GitHub Pages (step 2 below) and push.
+
+```powershell
+npm run dev                # local demo (no .env.local)
+```
+
+To force demo mode even with keys present, build with `VITE_DEMO=true`.
+
 ## Publish on GitHub Pages (instead of Firebase Hosting)
 
 Firebase still stores the votes; GitHub Pages only serves the website at
