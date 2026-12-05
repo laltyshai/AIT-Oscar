@@ -13,6 +13,7 @@ import People from "./People";
 import Shortlist from "./Shortlist";
 import Publish from "./Publish";
 import "./admin.css";
+import { SEAL } from "../lib/asset";
 
 interface AdminState {
   config: EventConfig | null;
@@ -89,7 +90,7 @@ function Login() {
 
   return (
     <div className="admin admin-gate">
-      <img src="/seal.svg" alt="" width={56} height={56} />
+      <img src={SEAL} alt="" width={56} height={56} />
       <h1>Organiser sign in</h1>
       <form onSubmit={submit} className="stack">
         <label>
@@ -162,7 +163,7 @@ function Dashboard({ user }: { user: User }) {
       <div className="admin">
         <header className="admin-top">
           <Link to="/admin" className="brand">
-            <img src="/seal.svg" alt="" width={26} height={26} />
+            <img src={SEAL} alt="" width={26} height={26} />
             <span>Organiser dashboard</span>
           </Link>
           <div className="admin-top-actions">
@@ -186,7 +187,7 @@ function Dashboard({ user }: { user: User }) {
           </NavLink>
           <NavLink to="/admin/shortlist">Shortlist</NavLink>
           <NavLink to="/admin/results">Results</NavLink>
-          <a href="/" target="_blank" rel="noreferrer">
+          <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer">
             Open voting site
           </a>
         </nav>

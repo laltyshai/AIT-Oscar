@@ -3,6 +3,7 @@ import { EnvFlap, EnvFlapOpen, EnvFront } from "./EnvelopeParts";
 import { displayName, yearLabel } from "../lib/names";
 import { percent, rank } from "../lib/tally";
 import type { CategoryResult, DirectoryEntry } from "../lib/types";
+import { SEAL } from "../lib/asset";
 
 interface Props {
   result: CategoryResult;
@@ -38,7 +39,7 @@ export default function Envelope({ result, people, open, onOpen }: Props) {
         <EnvFlap />
         {!open && (
           <button type="button" className="env-seal-btn" onClick={onOpen} aria-label={`Open the envelope for ${result.title}`}>
-            <img className="env-seal" src="/seal.svg" alt="" />
+            <img className="env-seal" src={SEAL} alt="" />
           </button>
         )}
       </div>

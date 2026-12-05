@@ -58,6 +58,32 @@ Merged people keep `mergedInto`. Every tally follows the chain, so votes for "Ai
 
 Optional: **App Check.** Create a reCAPTCHA v3 key, register it under App Check in the console, put the site key in `VITE_RECAPTCHA_SITE_KEY`, and enforce App Check for Firestore once you've seen traffic come through.
 
+## Publish on GitHub Pages (instead of Firebase Hosting)
+
+Firebase still stores the votes; GitHub Pages only serves the website at
+`https://<user>.github.io/AIT-Oscar/`. The workflow in `.github/workflows/deploy-pages.yml`
+tests, builds and publishes the site on every push to `main`.
+
+1. Do steps 1–6 of the Firebase setup above. You can skip step 8 (hosting).
+2. **GitHub → Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. **GitHub → Settings → Secrets and variables → Actions → New repository secret.** Add each value from your `.env.local`:
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`,
+   plus `VITE_RECAPTCHA_SITE_KEY` if you use App Check.
+4. **Firebase console → Authentication → Settings → Authorized domains → Add domain:** `<user>.github.io`.
+5. Publish the database security rules once (and again whenever `firestore.rules` changes):
+   ```powershell
+   npx firebase deploy --only firestore:rules
+   ```
+6. Push to `main`, or run the workflow by hand under **Actions → Deploy to GitHub Pages → Run workflow**.
+   The address appears on the run's summary page.
+
+Notes:
+- GitHub Pages is free for public repositories. A private repo needs a paid GitHub plan.
+- GitHub Pages can't route every address to the app, so the workflow copies `index.html` to `404.html`.
+  Shared links such as `/AIT-Oscar/vote` still open, though the browser receives them as a "404" page.
+- The base path comes from the `BASE_PATH` variable (see `vite.config.ts`). Without it the build targets `/`,
+  so `npm run deploy` to Firebase Hosting keeps working.
+
 ## Run locally with emulators (no Firebase project needed)
 
 ```powershell

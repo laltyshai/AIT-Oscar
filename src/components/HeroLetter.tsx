@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EnvFlap, EnvFlapOpen, EnvFront } from "./EnvelopeParts";
+import { SEAL } from "../lib/asset";
 
 interface Props {
   to: string;
@@ -41,7 +42,7 @@ export default function HeroLetter({ to, kicker, line, label }: Props) {
           </div>
           <EnvFront />
           <EnvFlap />
-          <img className="env-seal" src="/seal.svg" alt="" />
+          <img className="env-seal" src={SEAL} alt="" />
         </div>
       </Link>
       <p className="hero-letter-hint" aria-hidden="true">

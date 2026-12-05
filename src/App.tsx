@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import Nominate from "./pages/Nominate";
 import Vote from "./pages/Vote";
 import Results from "./pages/Results";
+import { SEAL } from "./lib/asset";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
@@ -40,7 +41,7 @@ function VoterShell() {
     <div className="shell">
       <header className="topbar">
         <Link to="/" className="brand">
-          <img src="/seal.svg" alt="" width={28} height={28} />
+          <img src={SEAL} alt="" width={28} height={28} />
           <span>{title}</span>
         </Link>
         <nav aria-label="Main">
