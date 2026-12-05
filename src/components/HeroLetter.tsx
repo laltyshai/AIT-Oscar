@@ -1,0 +1,52 @@
+import { useRef, useState, type MouseEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { EnvFlap, EnvFlapOpen, EnvFront } from "./EnvelopeParts";
+
+interface Props {
+  to: string;
+  /** Small line on the card that peeks out, e.g. "And the winner is…" */
+  kicker: string;
+  /** Big line on the card, e.g. "Tap to find out" */
+  line: string;
+  label: string;
+}
+
+/**
+ * The hero envelope. Hover or focus lifts the flap and the card peeks out.
+ * A tap/click plays the full opening, then goes to `to` (the same place as the hero button).
+ */
+export default function HeroLetter({ to, kicker, line, label }: Props) {
+  const navigate = useNavigate();
+  const [opening, setOpening] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  function open(e: MouseEvent<HTMLAnchorElement>) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+    e.preventDefault();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate(to);
+    setOpening(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => navigate(to), 750);
+  }
+
+  return (
+    <div className="hero-envelope">
+      <Link to={to} className={`hero-letter ${opening ? "is-opening" : ""}`} onClick={open} aria-label={label}>
+        <div className="env">
+          <EnvFlapOpen />
+          <div className="env-back" />
+          <div className="env-card" aria-hidden="true">
+            <p className="env-card-kicker">{kicker}</p>
+            <p className="env-card-name">{line}</p>
+          </div>
+          <EnvFront />
+          <EnvFlap />
+          <img className="env-seal" src="/seal.svg" alt="" />
+        </div>
+      </Link>
+      <p className="hero-letter-hint" aria-hidden="true">
+        Tap the letter to open it
+      </p>
+    </div>
+  );
+}

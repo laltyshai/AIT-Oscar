@@ -1,0 +1,1490 @@
+/* Winter Awards: a snowy campus gala ballot.
+   Holly green is the main colour; berry red is for details (seal, ribbon, numbers, accents).
+   Light ice-blue survives in the envelope paper and the snow, as the university's nod. */
+:root {
+  --snow: #f8fbf9;
+  --frost: #dcefe3; /* light green tint for chips and panels */
+  --frost-2: #eef7f1;
+  --ice: #2f78bd; /* links + focus on light surfaces */
+  --ice-soft: #8fc3a3;
+  --holly: #146b3a;
+  --holly-2: #1e7a47;
+  --holly-ink: #0e4d2a;
+  --holly-deep: #0b4425; /* hero and header surfaces */
+  --berry: #c8102e;
+  --berry-ink: #9e0c24;
+  --ink: #12263a;
+  --ink-2: #4a5d55;
+  --line: #cfe3d6;
+  --on-green: #ffffff;
+  --on-green-2: #d4eadb;
+  --gold: #d4a43a;
+  --gold-ink: #7a5a12;
+  --white: #ffffff;
+
+  --display: "Fraunces", Georgia, serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --r-panel: 18px;
+  --r-control: 10px;
+  --r-pill: 999px;
+  --shadow-env: 0 18px 40px -18px rgba(18, 38, 58, 0.35);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--snow);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100, "opsz" 96;
+  line-height: 1.12;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--ice);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ice);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.muted {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+/* ---------- shell ---------- */
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--holly-deep);
+  color: var(--on-green);
+  border-bottom: 4px solid var(--berry);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.topbar .brand {
+  color: var(--on-green);
+}
+
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.topbar nav a {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--r-pill);
+  color: var(--on-green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topbar nav a.active {
+  background: var(--berry);
+}
+
+/* ---------- Christmas lights hanging from the header's red line ---------- */
+.lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%; /* the top of the red bottom border */
+  height: 44px;
+  pointer-events: none;
+}
+
+.lights svg {
+  display: block;
+  overflow: visible;
+}
+
+.lights-wire {
+  fill: none;
+  stroke: #0d2416;
+  stroke-width: 1.6;
+}
+
+.bulb-socket {
+  fill: #123020;
+}
+
+.bulb-shine {
+  fill: rgba(255, 255, 255, 0.55);
+}
+
+.bulb-glow {
+  opacity: 0.6;
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+/* White focus ring where the background is green. */
+.topbar :focus-visible,
+.hero :focus-visible,
+.footer :focus-visible {
+  outline-color: var(--white);
+}
+
+main {
+  flex: 1;
+}
+
+.footer {
+  position: relative;
+  margin-top: 2rem;
+  padding: clamp(5rem, 9vw, 7rem) clamp(1rem, 4vw, 2.5rem) 2rem;
+  background: var(--holly-deep);
+  color: var(--on-green-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* ---------- snow-landscape edges ---------- */
+.snow-drift,
+.snow-cap {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.snow-drift {
+  bottom: -1px;
+  height: clamp(70px, 9vw, 130px);
+  z-index: 1;
+}
+
+.drift-back {
+  fill: #cfe4f3; /* shaded snow, a touch of university blue */
+}
+
+.drift-mid {
+  fill: #e6f1f9;
+  filter: drop-shadow(0 -2px 3px rgba(11, 68, 37, 0.18));
+}
+
+.drift-front {
+  fill: var(--snow);
+  filter: drop-shadow(0 -3px 4px rgba(11, 68, 37, 0.22));
+}
+
+.drift-glint {
+  fill: var(--white);
+  opacity: 0.9;
+}
+
+.snow-cap {
+  top: -2px;
+  height: clamp(64px, 7vw, 100px);
+}
+
+.cap-snow {
+  fill: var(--snow);
+}
+
+.cap-shade {
+  fill: rgba(0, 0, 0, 0.22);
+}
+
+.loading {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid transparent;
+  font: 600 0.95rem/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--holly);
+  color: var(--white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--holly-ink);
+}
+
+/* The red call to action on the green hero. */
+.btn-festive {
+  background: var(--berry);
+  color: var(--white);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+.btn-festive:hover:not(:disabled) {
+  background: var(--berry-ink);
+}
+
+.btn-lg {
+  min-height: 52px;
+  padding: 0.8rem 1.8rem;
+  font-size: 1.05rem;
+}
+
+.btn-ghost {
+  background: var(--white);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--ice-soft);
+}
+
+.btn-quiet {
+  background: none;
+  color: var(--ink-2);
+  padding-inline: 0.4rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.btn-danger {
+  background: var(--white);
+  border-color: #f0b3bd;
+  color: var(--berry-ink);
+}
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--holly);
+  color: var(--on-green);
+  /* bottom padding leaves room for the snowdrifts */
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem) clamp(5.5rem, 11vw, 9.5rem);
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 48rem;
+}
+
+.hero-title {
+  font-size: clamp(3rem, 7.4vw, 8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  color: var(--on-green);
+}
+
+.hero-subtitle {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.3vw, 2.3rem);
+  line-height: 1.25;
+  color: var(--on-green-2);
+  border-top: 5px solid var(--berry);
+  display: inline-block;
+}
+
+.hero-lead {
+  margin: 1.5rem 0 2.1rem;
+  font-size: clamp(1.2rem, 1.75vw, 1.75rem);
+  line-height: 1.5;
+  max-width: 40rem;
+  color: var(--on-green-2);
+}
+
+.hero .btn-lg {
+  min-height: 60px;
+  padding: 1rem 2.3rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
+}
+
+.hero-envelope {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(540px, 86vw);
+  padding-top: 14%; /* room for the card to peek out */
+}
+
+@media (min-width: 860px) {
+  .hero {
+    grid-template-columns: 1.15fr 1fr;
+    min-height: calc(100svh - 72px); /* fill the laptop screen below the top bar */
+  }
+
+  .hero-envelope {
+    width: min(540px, 100%);
+    padding-top: 24%; /* the lifted flap needs headroom below the top bar */
+  }
+}
+
+/* ---------- hero letter (hover to peek, tap to open) ---------- */
+.hero-letter {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Opening choreography, pure 2D (no 3D flip, no z-index swapping, so nothing can flicker):
+ *   seal pops (0-0.25s) -> closed flap folds up to nothing (0-0.2s)
+ *   -> open flap unfolds above the envelope, always BEHIND the paper (0.2-0.4s)
+ *   -> paper rises (from 0.3s).
+ * Closing runs in reverse: paper sinks first, then the flaps swap back.
+ * Each state carries its own transition so the two directions get their own delays.
+ */
+.hero-letter .env {
+  transition: transform 0.4s var(--ease);
+}
+
+.hero-letter .env-card {
+  transition: transform 0.35s var(--ease) 0s; /* closing: sink first */
+}
+
+.hero-letter .env-card-kicker {
+  font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+}
+
+.hero-letter .env-card-name {
+  font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+  color: var(--holly-ink);
+}
+
+.hero-letter .env-seal {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 56%;
+  width: clamp(64px, 7vw, 92px);
+  height: clamp(64px, 7vw, 92px);
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s var(--ease) 0.45s, opacity 0.25s ease 0.45s; /* closing: reseal last */
+}
+
+/* Lift the inner envelope, not the link, so the link's hover area never moves under the cursor. */
+.hero-letter:hover .env,
+.hero-letter:focus-visible .env {
+  transform: translateY(-6px);
+}
+
+.hero-letter:hover .env-seal,
+.hero-letter:focus-visible .env-seal,
+.hero-letter.is-opening .env-seal {
+  transform: translate(-50%, -50%) scale(1.25) rotate(-14deg);
+  opacity: 0;
+  transition: transform 0.25s var(--ease) 0s, opacity 0.2s ease 0s;
+}
+
+.hero-letter:hover .env-card,
+.hero-letter:focus-visible .env-card {
+  transform: translateY(-36%);
+  transition: transform 0.5s var(--ease) 0.3s; /* opening: rise once the flap is out of the way */
+}
+
+.hero-letter.is-opening .env-card {
+  transform: translateY(-62%);
+  transition: transform 0.5s var(--ease) 0.3s;
+}
+
+.hero-letter-hint {
+  margin-top: 1.1rem;
+  text-align: center;
+  font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+  color: var(--on-green-2);
+}
+
+/* ---------- countdown ---------- */
+.countdown {
+  margin-top: 2rem;
+}
+
+.countdown-label {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.countdown-label time {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hero .countdown-label {
+  color: var(--on-green-2);
+}
+
+.hero .countdown-label time {
+  color: var(--on-green);
+}
+
+.hero .countdown {
+  margin-top: 2.5rem;
+}
+
+.hero .countdown-label {
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+}
+
+.hero .countdown-digits {
+  gap: 0.7rem;
+}
+
+.hero .countdown-cell {
+  border-color: transparent;
+  min-width: clamp(4.4rem, 6vw, 6rem);
+  padding: 0.7rem 0.5rem;
+}
+
+.hero .countdown-cell strong {
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
+}
+
+.hero .countdown-cell small {
+  font-size: 0.85rem;
+}
+
+.countdown-digits {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.countdown-cell {
+  display: grid;
+  justify-items: center;
+  min-width: 4.1rem;
+  padding: 0.5rem 0.4rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+
+.countdown-cell strong {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--berry);
+}
+
+.countdown-cell small {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.page-center .countdown {
+  display: grid;
+  justify-items: center;
+}
+
+/* ---------- sections ---------- */
+.section {
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1rem, 5vw, 4rem);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--holly-ink);
+  margin-bottom: 1.5rem;
+}
+
+.cat-list {
+  list-style: none;
+  padding: 2.25rem 0 0; /* room for the first row of bows */
+  margin: 0;
+  display: grid;
+  gap: 3rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.cat-item {
+  padding: 1.25rem 1.25rem 1.1rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--berry);
+  border-radius: 4px 4px var(--r-panel) var(--r-panel);
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+}
+
+/* ---------- nomination cards as gift boxes ----------
+   Each box is wrapped in its own colour with a ribbon down the middle;
+   the text sits on a white gift tag so it stays easy to read. */
+.cat-item.gift,
+.panel.gift {
+  position: relative;
+  border: 0;
+  border-radius: 6px 6px 14px 14px;
+  padding: 2.5rem 1rem 1.1rem;
+  justify-items: stretch;
+  text-align: center;
+  background:
+    linear-gradient(to right, transparent calc(50% - 11px), var(--gift-bow) calc(50% - 11px), var(--gift-bow) calc(50% + 11px), transparent calc(50% + 11px)),
+    var(--gift-box);
+  box-shadow: 0 12px 24px -14px rgba(18, 38, 58, 0.45);
+}
+
+/* Five wrappings, used in turn: box paper, darker lid, bow and ribbon. */
+.gift-0 { --gift-box: #1e8a4c; --gift-lid: #146b3a; --gift-bow: #c8102e; --gift-bow-dark: #9e0c24; } /* green, red bow */
+.gift-1 { --gift-box: #2f6fd0; --gift-lid: #1f4f9e; --gift-bow: #f2b705; --gift-bow-dark: #c48f00; } /* blue, gold bow */
+.gift-2 { --gift-box: #f5c430; --gift-lid: #d9a514; --gift-bow: #c8102e; --gift-bow-dark: #9e0c24; } /* yellow, red bow */
+.gift-3 { --gift-box: #f07c1b; --gift-lid: #c9600d; --gift-bow: #2f6fd0; --gift-bow-dark: #1f4f9e; } /* orange, blue bow */
+.gift-4 { --gift-box: #d42a3f; --gift-lid: #a5152a; --gift-bow: #f2b705; --gift-bow-dark: #c48f00; } /* red, gold bow */
+
+.gift-tag {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  padding: 1rem 1rem 1.1rem;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Ballot panels (nominate + vote pages): same wrapping, but the tag holds a form, so left-aligned. */
+.panel.gift {
+  display: block;
+  padding: 2.5rem 1rem 1rem;
+}
+
+.panel.gift .gift-tag {
+  text-align: left;
+  justify-items: stretch;
+  gap: 1rem;
+  padding: 1.25rem clamp(1rem, 3vw, 1.5rem) 1.4rem;
+}
+
+/* A filled-in nomination gets a holly-green edge on its tag. */
+.panel.gift.is-filled {
+  border-left: 0;
+}
+
+.panel.gift.is-filled .gift-tag {
+  box-shadow: inset 5px 0 0 var(--holly), 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+
+.gift-lid {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  top: -4px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--gift-lid) calc(50% - 11px), var(--gift-bow) calc(50% - 11px), var(--gift-bow) calc(50% + 11px), var(--gift-lid) calc(50% + 11px));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+}
+
+.gift-bow {
+  position: absolute;
+  z-index: 1;
+  top: -40px;
+  left: 50%;
+  width: 108px;
+  height: auto;
+  transform: translateX(-50%);
+  transform-origin: 50% 60%;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+  transition: transform 0.35s var(--ease);
+}
+
+.gift:hover .gift-bow {
+  transform: translateX(-50%) rotate(-5deg) scale(1.06);
+}
+
+.bow {
+  fill: var(--gift-bow, var(--berry));
+}
+
+.bow-dark {
+  fill: var(--gift-bow-dark, var(--berry-ink));
+}
+
+.bow-shine {
+  fill: rgba(255, 255, 255, 0.35);
+}
+
+.gift .tag {
+  justify-self: center;
+}
+
+.cat-item h3 {
+  font-size: 1.25rem;
+  color: var(--holly-ink);
+}
+
+.cat-item p {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.tag {
+  justify-self: start;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.15rem 0.65rem;
+  border-radius: var(--r-pill);
+  background: var(--frost-2);
+  color: var(--ink);
+}
+
+.tag-teacher {
+  background: #fbe6ea;
+  color: var(--berry-ink);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.steps li::before {
+  content: counter(step);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--berry);
+}
+
+.steps h3 {
+  font-size: 1.3rem;
+}
+
+.steps p {
+  color: var(--ink-2);
+}
+
+/* ---------- pages ---------- */
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 5vw, 3rem) clamp(1rem, 4vw, 1.5rem) 4rem;
+}
+
+.page-center {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.page-title {
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  color: var(--holly-ink);
+}
+
+/* Red detail: a short ribbon under page and section headings. */
+.page-title::after,
+.section-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 0.6rem;
+  border-radius: 2px;
+  background: var(--berry);
+}
+
+.page-center .page-title::after {
+  margin-inline: auto;
+}
+
+.page-lead {
+  margin-top: 0.75rem;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+}
+
+.progress {
+  position: sticky;
+  top: 96px; /* below the header and its hanging lights */
+  z-index: 5;
+  border-radius: var(--r-pill);
+  margin: 1.5rem 0 1rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--snow);
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--frost);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  background: var(--holly);
+  border-radius: var(--r-pill);
+  transition: width 0.3s var(--ease);
+}
+
+.notice {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--r-control);
+  background: var(--frost-2);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.notice-error {
+  background: #fdeef0;
+  border-color: #f0b3bd;
+  color: var(--berry-ink);
+}
+
+.notice-ok {
+  background: #e8f5ec;
+  border-color: #b7dcc3;
+  color: var(--holly-ink);
+}
+
+/* ---------- ballot ---------- */
+.ballot {
+  list-style: none;
+  margin: 0;
+  padding: 2.25rem 0 0; /* room for the first bow */
+  display: grid;
+  gap: 3.25rem;
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: 1.25rem clamp(1rem, 3vw, 1.6rem) 1.4rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.panel.is-filled {
+  border-left: 5px solid var(--holly);
+}
+
+.panel-head {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+}
+
+.panel-title {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.panel-desc {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.chosen-name {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.chosen-meta {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.chosen-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.hint {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.save-ok {
+  font-size: 0.9rem;
+  color: var(--holly);
+  font-weight: 600;
+}
+
+.field-error {
+  font-size: 0.9rem;
+  color: var(--berry-ink);
+  font-weight: 600;
+}
+
+/* ---------- name input ---------- */
+.name-input {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.year-picker {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.year-picker legend,
+.field-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+  display: block;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--frost-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 3px;
+}
+
+.segmented label {
+  position: relative;
+  min-width: 48px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.segmented label.is-on {
+  background: var(--holly);
+  color: var(--white);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.combo {
+  position: relative;
+}
+
+.input,
+.admin input[type="text"],
+.admin input[type="email"],
+.admin input[type="password"],
+.admin input[type="datetime-local"],
+.admin input[type="number"],
+.admin select,
+.admin textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--white);
+  color: var(--ink);
+  font: 500 1rem/1.4 var(--body);
+}
+
+.input:focus,
+.admin input:focus,
+.admin select:focus,
+.admin textarea:focus {
+  outline: none;
+  border-color: var(--ice);
+  box-shadow: 0 0 0 3px rgba(47, 120, 189, 0.2);
+}
+
+.combo-list {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + 4px) 0 auto 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  box-shadow: 0 14px 30px -14px rgba(18, 38, 58, 0.3);
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.combo-heading {
+  padding: 0.35rem 0.6rem 0.4rem;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.combo-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.combo-option.is-active {
+  background: var(--frost-2);
+}
+
+.combo-option.is-new {
+  border-top: 1px dashed var(--line);
+  margin-top: 0.25rem;
+  color: var(--holly-ink);
+  font-weight: 600;
+}
+
+.opt-name {
+  font-weight: 600;
+}
+
+.opt-meta {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.name-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- vote tiles ---------- */
+.vote-set {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.vote-set legend {
+  margin-bottom: 1rem;
+}
+
+.tiles {
+  width: 100%;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.75rem;
+  align-items: center;
+  padding: 0.85rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.tile:hover {
+  border-color: var(--ice-soft);
+}
+
+.tile input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.tile:has(input:focus-visible) {
+  outline: 3px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.tile-initial {
+  grid-row: span 2;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--frost);
+  color: var(--holly-ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.tile-name {
+  font-weight: 700;
+}
+
+.tile-meta {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.tile.is-on {
+  border-color: var(--holly);
+  background: #eef8f1;
+}
+
+.tile.is-on .tile-initial {
+  background: var(--holly);
+  color: var(--white);
+}
+
+/* ---------- envelope ---------- */
+.env {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-top: 30%;
+}
+
+.hero-envelope .env {
+  margin-top: 0;
+}
+
+.env-back,
+.env-front,
+.env-flap,
+.env-flap-open,
+.env-card {
+  position: absolute;
+}
+
+.env-back {
+  inset: 0;
+  background: #b9d9f1;
+  border-radius: 8px;
+  box-shadow: var(--shadow-env);
+  z-index: 1;
+}
+
+.env-card {
+  left: 7%;
+  right: 7%;
+  top: 6%;
+  bottom: 6%;
+  z-index: 2;
+  background: var(--white);
+  border-radius: 6px;
+  border: 2px solid var(--gold);
+  padding: 1rem;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+  gap: 0.2rem;
+  transform: translateY(0);
+  transition: transform 0.9s var(--ease) 0.45s;
+}
+
+.env-card-kicker {
+  font-size: 0.85rem;
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+
+.env-card-name {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-weight: 800;
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* Front pocket, closed flap and open flap are inline SVGs (see EnvelopeParts.tsx). */
+.env-front,
+.env-flap,
+.env-flap-open {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.env-front {
+  inset: 0;
+  height: 100%;
+  z-index: 3;
+}
+
+.env-front path {
+  fill: #e3f1fb;
+}
+
+.env-ribbon {
+  fill: var(--berry);
+}
+
+.env-flap polygon {
+  fill: #cfe6f7;
+  stroke: rgba(18, 38, 58, 0.08);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.env-flap-open polygon {
+  fill: #c3dcef; /* the inside of the flap, a shade darker */
+}
+
+/* Closed flap: points down over the front, always in front of the paper. */
+.env-flap {
+  inset: 0 0 auto 0;
+  height: 56%;
+  z-index: 4;
+  transform-origin: top center;
+  transform: scaleY(1);
+  transition: transform 0.2s ease-out 0.5s; /* closing: folds back down last */
+}
+
+/* Open flap: points up above the envelope, always BEHIND the paper. Folded away until opened. */
+.env-flap-open {
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 56%;
+  z-index: 0;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  transition: transform 0.2s ease-in 0.3s; /* closing: folds down after the paper sinks */
+}
+
+/* Open state, shared by the hero letter and the results envelopes. */
+.award.is-open .env-flap,
+.hero-letter:hover .env-flap,
+.hero-letter:focus-visible .env-flap,
+.hero-letter.is-opening .env-flap {
+  transform: scaleY(0);
+  transition: transform 0.2s ease-in 0s;
+}
+
+.award.is-open .env-flap-open,
+.hero-letter:hover .env-flap-open,
+.hero-letter:focus-visible .env-flap-open,
+.hero-letter.is-opening .env-flap-open {
+  transform: scaleY(1);
+  transition: transform 0.2s ease-out 0.2s;
+}
+
+.env-seal {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 4px 6px rgba(158, 12, 36, 0.35));
+}
+
+.env-seal-btn {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+}
+
+.env-seal-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+
+.env-seal-btn:hover {
+  transform: translate(-50%, -50%) scale(1.06) rotate(-6deg);
+}
+
+.award.is-open .env-card {
+  transform: translateY(-62%);
+}
+
+/* ---------- results ---------- */
+.awards {
+  margin-top: 2rem;
+  display: grid;
+  gap: 3.5rem;
+}
+
+.award {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+}
+
+.award .env {
+  max-width: 340px;
+  margin-top: 0.5rem;
+  transition: margin-top 0.6s var(--ease) 0.3s;
+}
+
+/* Make room for the rising card only once the envelope opens. */
+.award.is-open .env {
+  margin-top: 30%;
+}
+
+.award-title {
+  font-size: clamp(1.5rem, 4.5vw, 2rem);
+  color: var(--holly-ink);
+  text-align: center;
+}
+
+.breakdown {
+  width: 100%;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  animation: rise 0.5s var(--ease) 1.2s both;
+}
+
+.breakdown-total {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.bars {
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bar-row {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.bar-name {
+  font-weight: 600;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bar-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.winner-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--r-pill);
+  background: #fbf1d9;
+  color: var(--gold-ink);
+}
+
+.bar-track {
+  display: block;
+  height: 12px;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  min-width: 4px;
+  background: var(--holly-2);
+  border-radius: 0 4px 4px 0;
+  transform-origin: left;
+  animation: grow 0.7s var(--ease) calc(1.3s + var(--d)) both;
+}
+
+.bar-row.is-winner .bar-fill {
+  background: var(--gold);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table th {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.data-table td:nth-child(n + 3),
+.data-table th:nth-child(n + 3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-iteration-count: 1 !important; /* no endless 0.01ms flicker */
+  }
+
+  .bulb-glow {
+    animation: none !important;
+  }
+}

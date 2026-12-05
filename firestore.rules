@@ -1,0 +1,131 @@
+rules_version = '2';
+
+// Winter Awards — all fairness rules live here, not in the UI.
+// Voters are Firebase Anonymous users; admins are email/password users with a doc in /admins/{uid}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function cfg() { return get(/databases/$(database)/documents/config/event).data; }
+    function nominateOpen() {
+      let c = cfg();
+      return request.time >= c.nominateOpensAt && request.time < c.nominateClosesAt;
+    }
+    function voteOpen() {
+      let c = cfg();
+      return request.time >= c.voteOpensAt && request.time < c.voteClosesAt;
+    }
+    function category(catId) { return get(/databases/$(database)/documents/categories/$(catId)).data; }
+    // getAfter so a brand-new person written in the same batch as the pick is visible.
+    function personAfter(personId) {
+      return getAfter(/databases/$(database)/documents/people/$(personId)).data;
+    }
+    function validPickShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['personId', 'updatedAt'])
+        && d.personId is string
+        && d.updatedAt == request.time;
+    }
+    function shortString(s, min, max) { return s is string && s.size() >= min && s.size() <= max; }
+
+    // ---------- event config ----------
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin membership is created by hand in the Firebase console.
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // ---------- nominations (categories) ----------
+    match /categories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      // Round 1: one write-in per voter per category. Latest write wins.
+      match /nominations/{uid} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow delete: if isOwner(uid) && nominateOpen();
+        allow create, update: if isOwner(uid)
+          && nominateOpen()
+          && validPickShape()
+          && category(catId).archived != true
+          && personAfter(request.resource.data.personId).role == category(catId).nomineeType
+          && personAfter(request.resource.data.personId).status != 'hidden';
+      }
+
+      // Round 2: one vote per voter per category, only for shortlisted people.
+      match /votes/{uid} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow delete: if isOwner(uid) && voteOpen();
+        allow create, update: if isOwner(uid)
+          && voteOpen()
+          && validPickShape()
+          && category(catId).archived != true
+          && request.resource.data.personId in category(catId).shortlist;
+      }
+    }
+
+    // ---------- people (write-in nominees) ----------
+    // Voters may only create PENDING people, with ids "{uid}_{catId}" or "{uid}_{catId}_{2-9}",
+    // which caps spam at a few entries per category per browser.
+    // The public sees approved people only through /directory/approved (1 read instead of N).
+    match /people/{personId} {
+      function idOk() {
+        let parts = personId.split('_');
+        return parts[0] == request.auth.uid
+          && exists(/databases/$(database)/documents/categories/$(parts[1]))
+          && (parts.size() == 2 || (parts.size() == 3 && parts[2].matches('[2-9]')));
+      }
+      function validPerson() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['firstName', 'lastName', 'year', 'role', 'key', 'status',
+                                 'mergedInto', 'createdBy', 'createdAt'])
+          && shortString(d.firstName, 1, 40)
+          && shortString(d.lastName, 0, 40)
+          && shortString(d.key, 1, 120)
+          && ((d.role == 'student' && d.year is int && d.year >= 1 && d.year <= 4)
+              || (d.role == 'teacher' && d.year == null))
+          && d.status == 'pending'
+          && d.mergedInto == null
+          && d.createdBy == request.auth.uid
+          && d.createdAt is timestamp;
+      }
+
+      // resource == null lets a voter check whether one of their own ids is still free.
+      allow read: if isAdmin()
+        || (signedIn() && (resource == null || resource.data.createdBy == request.auth.uid));
+      allow create: if signedIn() && nominateOpen() && idOk() && validPerson()
+        && request.resource.data.createdAt == request.time;
+      // The author may fix a typo while the entry is still pending.
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.createdBy == request.auth.uid
+            && resource.data.status == 'pending'
+            && nominateOpen()
+            && validPerson()
+            && request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAdmin();
+    }
+
+    // Public, admin-maintained list of approved people for autocomplete.
+    match /directory/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Final results: written by the admin, readable by everyone only after the reveal time.
+    match /results/{docId} {
+      allow read: if isAdmin() || request.time >= cfg().revealAt;
+      allow write: if isAdmin();
+    }
+  }
+}
