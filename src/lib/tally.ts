@@ -1,7 +1,10 @@
 import type { Person } from "./types";
 
 /** Follow mergedInto links to the surviving person; null if the chain ends at a hidden entry. */
-export function resolvePerson(id: string, people: Map<string, Person>): string | null {
+export function resolvePerson(
+  id: string,
+  people: Map<string, Person>,
+): string | null {
   const seen = new Set<string>();
   let cur = id;
   while (!seen.has(cur)) {
@@ -46,7 +49,9 @@ export interface Ranked {
 
 /** Standard competition ranking (1, 2, 2, 4). */
 export function rank(counts: Record<string, number>): Ranked[] {
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const sorted = Object.entries(counts).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  );
   let lastCount = -1;
   let lastRank = 0;
   return sorted.map(([id, count], i) => {
@@ -70,12 +75,16 @@ export interface Shortlist {
   tiedAtCutoff: string[];
 }
 
-export function suggestShortlist(counts: Record<string, number>, n = 5): Shortlist {
+export function suggestShortlist(
+  counts: Record<string, number>,
+  n = 5,
+): Shortlist {
   const r = rank(counts);
   if (r.length <= n) return { ids: r.map((x) => x.id), tiedAtCutoff: [] };
   const cutoffCount = r[n - 1].count;
   const crossesCutoff = r[n].count === cutoffCount;
-  if (!crossesCutoff) return { ids: r.slice(0, n).map((x) => x.id), tiedAtCutoff: [] };
+  if (!crossesCutoff)
+    return { ids: r.slice(0, n).map((x) => x.id), tiedAtCutoff: [] };
   return {
     ids: r.filter((x) => x.count > cutoffCount).map((x) => x.id),
     tiedAtCutoff: r.filter((x) => x.count === cutoffCount).map((x) => x.id),

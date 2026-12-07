@@ -24,7 +24,8 @@ export default function HeroLetter({ to, kicker, line, label }: Props) {
   function open(e: MouseEvent<HTMLAnchorElement>) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
     e.preventDefault();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate(to);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return navigate(to);
     setOpening(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => navigate(to), 750);
@@ -32,7 +33,12 @@ export default function HeroLetter({ to, kicker, line, label }: Props) {
 
   return (
     <div className="hero-envelope">
-      <Link to={to} className={`hero-letter ${opening ? "is-opening" : ""}`} onClick={open} aria-label={label}>
+      <Link
+        to={to}
+        className={`hero-letter ${opening ? "is-opening" : ""}`}
+        onClick={open}
+        aria-label={label}
+      >
         <div className="env">
           <EnvFlapOpen />
           <div className="env-back" />

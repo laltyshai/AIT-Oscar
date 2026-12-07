@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useAdmin } from "./AdminApp";
-import { loadPublished, publishResults, roundTally, unpublishResults, uniqueVoters } from "./adminData";
+import {
+  loadPublished,
+  publishResults,
+  roundTally,
+  unpublishResults,
+  uniqueVoters,
+} from "./adminData";
 import { HBars } from "./charts";
 import { formatWhen } from "../components/Countdown";
 import { displayName } from "../lib/names";
@@ -9,8 +15,11 @@ import type { Results } from "../lib/types";
 import type { Timestamp } from "firebase/firestore";
 
 export default function Publish() {
-  const { config, categories, votes, people, peopleById, phase, refresh } = useAdmin();
-  const [published, setPublished] = useState<(Results & { publishedAt?: Timestamp }) | null>(null);
+  const { config, categories, votes, people, peopleById, phase, refresh } =
+    useAdmin();
+  const [published, setPublished] = useState<
+    (Results & { publishedAt?: Timestamp }) | null
+  >(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -18,18 +27,28 @@ export default function Publish() {
     loadPublished().then(setPublished).catch(console.error);
   }, []);
 
-  const active = categories.filter((c) => !c.archived && c.shortlist.length > 0);
+  const active = categories.filter(
+    (c) => !c.archived && c.shortlist.length > 0,
+  );
   const votingOpen = phase === "vote";
 
   async function publish() {
-    if (votingOpen && !confirm("Voting is still open. Publish a snapshot now? You can publish again after voting closes.")) return;
+    if (
+      votingOpen &&
+      !confirm(
+        "Voting is still open. Publish a snapshot now? You can publish again after voting closes.",
+      )
+    )
+      return;
     setBusy(true);
     setMsg(null);
     try {
       await publishResults(categories, votes, people);
       setPublished(await loadPublished());
       await refresh();
-      setMsg(`Published. Everyone can see the results from ${config ? formatWhen(config.revealAt.toDate()) : "the reveal time"}.`);
+      setMsg(
+        `Published. Everyone can see the results from ${config ? formatWhen(config.revealAt.toDate()) : "the reveal time"}.`,
+      );
     } catch (e) {
       console.error(e);
       setMsg("Couldn't publish. Try again.");
@@ -39,7 +58,12 @@ export default function Publish() {
   }
 
   async function unpublish() {
-    if (!confirm("Remove the published results? Voters will see 'Results coming soon' until you publish again.")) return;
+    if (
+      !confirm(
+        "Remove the published results? Voters will see 'Results coming soon' until you publish again.",
+      )
+    )
+      return;
     setBusy(true);
     await unpublishResults();
     setPublished(null);
@@ -50,7 +74,8 @@ export default function Publish() {
     <section className="admin-section">
       <h1>Results</h1>
       <p className="muted">
-        Live round 2 count, visible only to organisers. Voters can't read any votes. They only see what you publish here, and only after{" "}
+        Live round 2 count, visible only to organisers. Voters can't read any
+        votes. They only see what you publish here, and only after{" "}
         {config ? formatWhen(config.revealAt.toDate()) : "the reveal time"}.
       </p>
 
@@ -64,11 +89,21 @@ export default function Publish() {
           )}
         </p>
         <div className="inline">
-          <button className="btn btn-primary" disabled={busy || active.length === 0} onClick={publish}>
-            {published ? "Publish again with the latest votes" : "Publish results"}
+          <button
+            className="btn btn-primary"
+            disabled={busy || active.length === 0}
+            onClick={publish}
+          >
+            {published
+              ? "Publish again with the latest votes"
+              : "Publish results"}
           </button>
           {published && (
-            <button className="btn btn-danger" disabled={busy} onClick={unpublish}>
+            <button
+              className="btn btn-danger"
+              disabled={busy}
+              onClick={unpublish}
+            >
               Unpublish
             </button>
           )}
@@ -86,13 +121,20 @@ export default function Publish() {
             <div key={c.id} className="card">
               <h2>{c.title}</h2>
               <p className="small muted">
-                {t.total} votes{win.length > 1 && ", tie for first place: shown as joint winners"}
+                {t.total} votes
+                {win.length > 1 &&
+                  ", tie for first place: shown as joint winners"}
               </p>
               <HBars
                 caption="Votes for each shortlisted nominee"
                 unit="votes"
                 data={rank(counts).map((r) => ({
-                  label: displayName(peopleById.get(r.id) ?? { firstName: "Unknown", lastName: "" }),
+                  label: displayName(
+                    peopleById.get(r.id) ?? {
+                      firstName: "Unknown",
+                      lastName: "",
+                    },
+                  ),
                   note: `${percent(r.count, t.total)}%`,
                   value: r.count,
                   highlight: win.includes(r.id),

@@ -8,7 +8,15 @@ export interface Datum {
 }
 
 /** Single-series horizontal bars: direct labels, values in text ink, table toggle. */
-export function HBars({ data, unit, caption }: { data: Datum[]; unit: string; caption: string }) {
+export function HBars({
+  data,
+  unit,
+  caption,
+}: {
+  data: Datum[];
+  unit: string;
+  caption: string;
+}) {
   const [table, setTable] = useState(false);
   const max = Math.max(1, ...data.map((d) => d.value));
   if (data.length === 0) return <p className="muted">Nothing yet.</p>;
@@ -16,7 +24,12 @@ export function HBars({ data, unit, caption }: { data: Datum[]; unit: string; ca
     <figure className="chart">
       <figcaption className="chart-caption">
         <span>{caption}</span>
-        <button type="button" className="btn btn-quiet" onClick={() => setTable((t) => !t)} aria-pressed={table}>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          onClick={() => setTable((t) => !t)}
+          aria-pressed={table}
+        >
           {table ? "Show chart" : "Show table"}
         </button>
       </figcaption>
@@ -43,7 +56,12 @@ export function HBars({ data, unit, caption }: { data: Datum[]; unit: string; ca
       ) : (
         <ul className="hbars">
           {data.map((d) => (
-            <li key={d.label} className={`hbar ${d.highlight ? "is-hl" : ""}`} tabIndex={0} aria-label={`${d.label}: ${d.value} ${unit}`}>
+            <li
+              key={d.label}
+              className={`hbar ${d.highlight ? "is-hl" : ""}`}
+              tabIndex={0}
+              aria-label={`${d.label}: ${d.value} ${unit}`}
+            >
               <span className="hbar-label">
                 <span>
                   {d.label}
@@ -52,7 +70,10 @@ export function HBars({ data, unit, caption }: { data: Datum[]; unit: string; ca
                 <span className="hbar-value">{d.value}</span>
               </span>
               <span className="hbar-track">
-                <span className="hbar-fill" style={{ width: `${(d.value / max) * 100}%` }} />
+                <span
+                  className="hbar-fill"
+                  style={{ width: `${(d.value / max) * 100}%` }}
+                />
               </span>
             </li>
           ))}
@@ -63,7 +84,15 @@ export function HBars({ data, unit, caption }: { data: Datum[]; unit: string; ca
 }
 
 /** Single-series column chart over time with a hover/focus tooltip. */
-export function Columns({ data, caption, unit }: { data: Datum[]; caption: string; unit: string }) {
+export function Columns({
+  data,
+  caption,
+  unit,
+}: {
+  data: Datum[];
+  caption: string;
+  unit: string;
+}) {
   const [active, setActive] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const max = Math.max(1, ...data.map((d) => d.value));
@@ -73,7 +102,12 @@ export function Columns({ data, caption, unit }: { data: Datum[]; caption: strin
     <figure className="chart">
       <figcaption className="chart-caption">
         <span>{caption}</span>
-        <button type="button" className="btn btn-quiet" onClick={() => setTable((t) => !t)} aria-pressed={table}>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          onClick={() => setTable((t) => !t)}
+          aria-pressed={table}
+        >
           {table ? "Show chart" : "Show table"}
         </button>
       </figcaption>
@@ -107,7 +141,10 @@ export function Columns({ data, caption, unit }: { data: Datum[]; caption: strin
                 onBlur={() => setActive(null)}
                 aria-label={`${d.label}: ${d.value} ${unit}`}
               >
-                <span className="col-fill" style={{ height: `${(d.value / max) * 100}%` }} />
+                <span
+                  className="col-fill"
+                  style={{ height: `${(d.value / max) * 100}%` }}
+                />
                 {active === i && (
                   <span className="tooltip" role="tooltip">
                     <strong>{d.value}</strong> {unit}

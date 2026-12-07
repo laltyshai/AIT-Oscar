@@ -18,14 +18,18 @@ export default function Categories() {
     }
   }
 
-  const ballots = (c: Category) => (nominations[c.id]?.length ?? 0) + (votes[c.id]?.length ?? 0);
-  const sorted = [...categories].sort((a, b) => Number(a.archived) - Number(b.archived) || a.order - b.order);
+  const ballots = (c: Category) =>
+    (nominations[c.id]?.length ?? 0) + (votes[c.id]?.length ?? 0);
+  const sorted = [...categories].sort(
+    (a, b) => Number(a.archived) - Number(b.archived) || a.order - b.order,
+  );
 
   return (
     <section className="admin-section">
       <h1>Nominations</h1>
       <p className="muted">
-        5 to 10 nominations work best. Once a nomination has ballots it can only be archived, not deleted, so nothing is lost.
+        5 to 10 nominations work best. Once a nomination has ballots it can only
+        be archived, not deleted, so nothing is lost.
       </p>
       {err && (
         <p className="field-error" role="alert">
@@ -33,7 +37,10 @@ export default function Categories() {
         </p>
       )}
 
-      <NewCategory nextOrder={categories.length + 1} onCreate={(input) => act(() => createCategory(input))} />
+      <NewCategory
+        nextOrder={categories.length + 1}
+        onCreate={(input) => act(() => createCategory(input))}
+      />
 
       <ul className="admin-list">
         {sorted.map((c) => (
@@ -43,7 +50,8 @@ export default function Categories() {
             ballots={ballots(c)}
             onSave={(patch) => act(() => updateCategory(c.id, patch))}
             onDelete={() => {
-              if (confirm(`Delete "${c.title}"? This can't be undone.`)) act(() => deleteCategory(c.id));
+              if (confirm(`Delete "${c.title}"? This can't be undone.`))
+                act(() => deleteCategory(c.id));
             }}
           />
         ))}
@@ -57,7 +65,12 @@ function NewCategory({
   onCreate,
 }: {
   nextOrder: number;
-  onCreate: (c: { title: string; description: string; nomineeType: NomineeType; order: number }) => Promise<void>;
+  onCreate: (c: {
+    title: string;
+    description: string;
+    nomineeType: NomineeType;
+    order: number;
+  }) => Promise<void>;
 }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -68,7 +81,12 @@ function NewCategory({
     e.preventDefault();
     if (!title.trim()) return;
     setBusy(true);
-    await onCreate({ title: title.trim(), description: description.trim(), nomineeType: type, order: nextOrder });
+    await onCreate({
+      title: title.trim(),
+      description: description.trim(),
+      nomineeType: type,
+      order: nextOrder,
+    });
     setTitle("");
     setDescription("");
     setBusy(false);
@@ -79,7 +97,14 @@ function NewCategory({
       <h2>Add a nomination</h2>
       <label>
         <span className="field-label">Title</span>
-        <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Best Debugger" maxLength={60} required />
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g. Best Debugger"
+          maxLength={60}
+          required
+        />
       </label>
       <label>
         <span className="field-label">Short description</span>
@@ -94,10 +119,20 @@ function NewCategory({
       <fieldset className="radio-row">
         <legend className="field-label">Who can be nominated</legend>
         <label>
-          <input type="radio" checked={type === "student"} onChange={() => setType("student")} /> Students (with year 1–4)
+          <input
+            type="radio"
+            checked={type === "student"}
+            onChange={() => setType("student")}
+          />{" "}
+          Students (with year 1–4)
         </label>
         <label>
-          <input type="radio" checked={type === "teacher"} onChange={() => setType("teacher")} /> Teachers
+          <input
+            type="radio"
+            checked={type === "teacher"}
+            onChange={() => setType("teacher")}
+          />{" "}
+          Teachers
         </label>
       </fieldset>
       <div>
@@ -130,21 +165,40 @@ function CategoryRow({
       <li className="card stack">
         <label>
           <span className="field-label">Title</span>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} />
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={60}
+          />
         </label>
         <label>
           <span className="field-label">Description</span>
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={160} />
+          <input
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={160}
+          />
         </label>
         <label>
           <span className="field-label">Position in the list</span>
-          <input type="number" min={1} value={order} onChange={(e) => setOrder(Number(e.target.value))} />
+          <input
+            type="number"
+            min={1}
+            value={order}
+            onChange={(e) => setOrder(Number(e.target.value))}
+          />
         </label>
         <div className="inline">
           <button
             className="btn btn-primary"
             onClick={async () => {
-              await onSave({ title: title.trim(), description: description.trim(), order });
+              await onSave({
+                title: title.trim(),
+                description: description.trim(),
+                order,
+              });
               setEditing(false);
             }}
           >
@@ -165,7 +219,9 @@ function CategoryRow({
         </h3>
         {cat.description && <p className="muted">{cat.description}</p>}
         <p className="small">
-          <span className={`tag tag-${cat.nomineeType}`}>{cat.nomineeType === "teacher" ? "Teachers" : "Students"}</span>{" "}
+          <span className={`tag tag-${cat.nomineeType}`}>
+            {cat.nomineeType === "teacher" ? "Teachers" : "Students"}
+          </span>{" "}
           {ballots} ballots{cat.archived && ", archived (hidden from voters)"}
         </p>
       </div>
@@ -173,7 +229,10 @@ function CategoryRow({
         <button className="btn btn-ghost" onClick={() => setEditing(true)}>
           Edit
         </button>
-        <button className="btn btn-ghost" onClick={() => onSave({ archived: !cat.archived })}>
+        <button
+          className="btn btn-ghost"
+          onClick={() => onSave({ archived: !cat.archived })}
+        >
           {cat.archived ? "Restore" : "Archive"}
         </button>
         {ballots === 0 && (

@@ -24,13 +24,16 @@ export default function Snowfall() {
     resize();
     window.addEventListener("resize", resize);
 
-    const flakes = Array.from({ length: Math.round(Math.min(90, w / 9)) }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1 + Math.random() * 2.6,
-      vy: 0.25 + Math.random() * 0.6,
-      phase: Math.random() * Math.PI * 2,
-    }));
+    const flakes = Array.from(
+      { length: Math.round(Math.min(90, w / 9)) },
+      () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 2.6,
+        vy: 0.25 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2,
+      }),
+    );
 
     let raf = 0;
     let t = 0;
@@ -46,7 +49,8 @@ export default function Snowfall() {
         }
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = f.r > 2.4 ? "rgba(255,255,255,0.95)" : "rgba(127,184,230,0.55)";
+        ctx.fillStyle =
+          f.r > 2.4 ? "rgba(255,255,255,0.95)" : "rgba(127,184,230,0.55)";
         ctx.fill();
       }
       raf = requestAnimationFrame(tick);

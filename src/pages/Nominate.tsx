@@ -4,7 +4,13 @@ import NameInput from "../components/NameInput";
 import GiftPanel from "../components/GiftPanel";
 import { formatWhen } from "../components/Countdown";
 import { useEvent } from "../hooks/useEvent";
-import { clearPick, loadMyPicks, loadOwnPerson, saveNomination, type NewPerson } from "../lib/data";
+import {
+  clearPick,
+  loadMyPicks,
+  loadOwnPerson,
+  saveNomination,
+  type NewPerson,
+} from "../lib/data";
 import { ensureVoter } from "../lib/firebase";
 import { displayName, tidyName, yearLabel } from "../lib/names";
 import type { Category, DirectoryEntry, PersonStatus } from "../lib/types";
@@ -19,7 +25,10 @@ export default function Nominate() {
   const [error, setError] = useState<string | null>(null);
   const [own, setOwn] = useState<Shown[]>([]);
 
-  const byId = useMemo(() => new Map(directory.map((p) => [p.id, p])), [directory]);
+  const byId = useMemo(
+    () => new Map(directory.map((p) => [p.id, p])),
+    [directory],
+  );
 
   useEffect(() => {
     if (phase !== "nominate") return;
@@ -46,7 +55,10 @@ export default function Nominate() {
         setOwn(mine);
       } catch (e) {
         console.error(e);
-        if (alive) setError("We couldn't load your ballot. Reload the page to try again.");
+        if (alive)
+          setError(
+            "We couldn't load your ballot. Reload the page to try again.",
+          );
       } finally {
         if (alive) setLoading(false);
       }
@@ -63,9 +75,14 @@ export default function Nominate() {
         <h1 className="page-title">Nominations</h1>
         <div className="notice">
           {phase === "before" ? (
-            <p>Nominations open {formatWhen(config.nominateOpensAt.toDate())}.</p>
+            <p>
+              Nominations open {formatWhen(config.nominateOpensAt.toDate())}.
+            </p>
           ) : (
-            <p>Nominations closed {formatWhen(config.nominateClosesAt.toDate())}. Thank you to everyone who took part.</p>
+            <p>
+              Nominations closed {formatWhen(config.nominateClosesAt.toDate())}.
+              Thank you to everyone who took part.
+            </p>
           )}
           <Link to="/" className="btn btn-ghost">
             Back to the start
@@ -82,11 +99,17 @@ export default function Nominate() {
     <section className="page">
       <h1 className="page-title">Round one: nominations</h1>
       <p className="page-lead">
-        Write in one person per nomination. You can skip any you're unsure about and change your picks until{" "}
+        Write in one person per nomination. You can skip any you're unsure about
+        and change your picks until{" "}
         {formatWhen(config.nominateClosesAt.toDate())}.
       </p>
       <p className="progress" aria-live="polite">
-        <span className="progress-bar" style={{ ["--p" as string]: `${(filled / Math.max(categories.length, 1)) * 100}%` }} />
+        <span
+          className="progress-bar"
+          style={{
+            ["--p" as string]: `${(filled / Math.max(categories.length, 1)) * 100}%`,
+          }}
+        />
         {filled} of {categories.length} filled
       </p>
       {error && (
@@ -109,7 +132,8 @@ export default function Nominate() {
                 people={people}
                 onSaved={(p) => {
                   setPicks((s) => ({ ...s, [c.id]: p }));
-                  if (p && p.status === "pending") setOwn((o) => [...o.filter((x) => x.id !== p.id), p]);
+                  if (p && p.status === "pending")
+                    setOwn((o) => [...o.filter((x) => x.id !== p.id), p]);
                 }}
               />
             ))}
@@ -118,7 +142,10 @@ export default function Nominate() {
       )}
       {!loading && filled > 0 && (
         <div className="notice notice-ok">
-          <p>Your nominations are saved automatically. Come back for the final vote on {formatWhen(config.voteOpensAt.toDate())}.</p>
+          <p>
+            Your nominations are saved automatically. Come back for the final
+            vote on {formatWhen(config.voteOpensAt.toDate())}.
+          </p>
         </div>
       )}
     </section>
@@ -142,7 +169,9 @@ function CategoryNomination({
 }) {
   const [editing, setEditing] = useState(!current);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(
+    null,
+  );
 
   async function run(fn: () => Promise<Shown | null>, ok: string) {
     setBusy(true);
@@ -154,7 +183,10 @@ function CategoryNomination({
       setMsg({ kind: "ok", text: ok });
     } catch (e) {
       console.error(e);
-      const text = e instanceof Error && e.message.startsWith("You've") ? e.message : "That didn't save. Check your connection and try again.";
+      const text =
+        e instanceof Error && e.message.startsWith("You've")
+          ? e.message
+          : "That didn't save. Check your connection and try again.";
       setMsg({ kind: "err", text });
     } finally {
       setBusy(false);
@@ -162,16 +194,33 @@ function CategoryNomination({
   }
 
   const pickExisting = (p: DirectoryEntry) =>
-    run(async () => {
-      await saveNomination(uid, cat.id, { existingId: p.id }, current?.id);
-      return { ...p, status: "approved" as const };
-    }, `Saved: ${displayName(p)}.`);
+    run(
+      async () => {
+        await saveNomination(uid, cat.id, { existingId: p.id }, current?.id);
+        return { ...p, status: "approved" as const };
+      },
+      `Saved: ${displayName(p)}.`,
+    );
 
   const addNew = (np: NewPerson) =>
-    run(async () => {
-      const id = await saveNomination(uid, cat.id, { newPerson: np }, current?.id);
-      return { id, ...np, firstName: tidyName(np.firstName), lastName: tidyName(np.lastName), status: "pending" as const };
-    }, `Saved: ${tidyName(`${np.firstName} ${np.lastName}`)}.`);
+    run(
+      async () => {
+        const id = await saveNomination(
+          uid,
+          cat.id,
+          { newPerson: np },
+          current?.id,
+        );
+        return {
+          id,
+          ...np,
+          firstName: tidyName(np.firstName),
+          lastName: tidyName(np.lastName),
+          status: "pending" as const,
+        };
+      },
+      `Saved: ${tidyName(`${np.firstName} ${np.lastName}`)}.`,
+    );
 
   const remove = () =>
     run(async () => {
@@ -194,15 +243,32 @@ function CategoryNomination({
             <p className="chosen-name">{displayName(current)}</p>
             <p className="chosen-meta">{yearLabel(current.year)}</p>
             {current.status === "pending" && (
-              <p className="hint">New name: it counts now and appears for others once the organisers check it.</p>
+              <p className="hint">
+                New name: it counts now and appears for others once the
+                organisers check it.
+              </p>
             )}
-            {hidden && <p className="field-error">The organisers removed this name. Please choose someone else.</p>}
+            {hidden && (
+              <p className="field-error">
+                The organisers removed this name. Please choose someone else.
+              </p>
+            )}
           </div>
           <div className="chosen-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)} disabled={busy}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setEditing(true)}
+              disabled={busy}
+            >
               Change
             </button>
-            <button type="button" className="btn btn-quiet" onClick={remove} disabled={busy}>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={remove}
+              disabled={busy}
+            >
               Remove
             </button>
           </div>
@@ -219,7 +285,10 @@ function CategoryNomination({
       )}
 
       {msg && (
-        <p className={msg.kind === "ok" ? "save-ok" : "field-error"} role={msg.kind === "err" ? "alert" : "status"}>
+        <p
+          className={msg.kind === "ok" ? "save-ok" : "field-error"}
+          role={msg.kind === "err" ? "alert" : "status"}
+        >
           {msg.text}
         </p>
       )}

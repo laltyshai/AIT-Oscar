@@ -55,7 +55,9 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-variation-settings: "SOFT" 100, "opsz" 96;
+  font-variation-settings:
+    "SOFT" 100,
+    "opsz" 96;
   line-height: 1.12;
   margin: 0;
   letter-spacing: -0.01em;
@@ -265,7 +267,10 @@ main {
   font: 600 0.95rem/1.2 var(--body);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .btn:disabled {
@@ -330,7 +335,8 @@ main {
   background: var(--holly);
   color: var(--on-green);
   /* bottom padding leaves room for the snowdrifts */
-  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem) clamp(5.5rem, 11vw, 9.5rem);
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem)
+    clamp(5.5rem, 11vw, 9.5rem);
   display: grid;
   gap: 3rem;
   align-items: center;
@@ -393,7 +399,9 @@ main {
 @media (min-width: 860px) {
   .hero {
     grid-template-columns: 1.15fr 1fr;
-    min-height: calc(100svh - 72px); /* fill the laptop screen below the top bar */
+    min-height: calc(
+      100svh - 72px
+    ); /* fill the laptop screen below the top bar */
   }
 
   .hero-envelope {
@@ -445,7 +453,9 @@ main {
   width: clamp(64px, 7vw, 92px);
   height: clamp(64px, 7vw, 92px);
   transform: translate(-50%, -50%);
-  transition: transform 0.3s var(--ease) 0.45s, opacity 0.25s ease 0.45s; /* closing: reseal last */
+  transition:
+    transform 0.3s var(--ease) 0.45s,
+    opacity 0.25s ease 0.45s; /* closing: reseal last */
 }
 
 /* Lift the inner envelope, not the link, so the link's hover area never moves under the cursor. */
@@ -459,7 +469,9 @@ main {
 .hero-letter.is-opening .env-seal {
   transform: translate(-50%, -50%) scale(1.25) rotate(-14deg);
   opacity: 0;
-  transition: transform 0.25s var(--ease) 0s, opacity 0.2s ease 0s;
+  transition:
+    transform 0.25s var(--ease) 0s,
+    opacity 0.2s ease 0s;
 }
 
 .hero-letter:hover .env-card,
@@ -608,17 +620,48 @@ main {
   justify-items: stretch;
   text-align: center;
   background:
-    linear-gradient(to right, transparent calc(50% - 11px), var(--gift-bow) calc(50% - 11px), var(--gift-bow) calc(50% + 11px), transparent calc(50% + 11px)),
+    linear-gradient(
+      to right,
+      transparent calc(50% - 11px),
+      var(--gift-bow) calc(50% - 11px),
+      var(--gift-bow) calc(50% + 11px),
+      transparent calc(50% + 11px)
+    ),
     var(--gift-box);
   box-shadow: 0 12px 24px -14px rgba(18, 38, 58, 0.45);
 }
 
 /* Five wrappings, used in turn: box paper, darker lid, bow and ribbon. */
-.gift-0 { --gift-box: #1e8a4c; --gift-lid: #146b3a; --gift-bow: #c8102e; --gift-bow-dark: #9e0c24; } /* green, red bow */
-.gift-1 { --gift-box: #2f6fd0; --gift-lid: #1f4f9e; --gift-bow: #f2b705; --gift-bow-dark: #c48f00; } /* blue, gold bow */
-.gift-2 { --gift-box: #f5c430; --gift-lid: #d9a514; --gift-bow: #c8102e; --gift-bow-dark: #9e0c24; } /* yellow, red bow */
-.gift-3 { --gift-box: #f07c1b; --gift-lid: #c9600d; --gift-bow: #2f6fd0; --gift-bow-dark: #1f4f9e; } /* orange, blue bow */
-.gift-4 { --gift-box: #d42a3f; --gift-lid: #a5152a; --gift-bow: #f2b705; --gift-bow-dark: #c48f00; } /* red, gold bow */
+.gift-0 {
+  --gift-box: #1e8a4c;
+  --gift-lid: #146b3a;
+  --gift-bow: #c8102e;
+  --gift-bow-dark: #9e0c24;
+} /* green, red bow */
+.gift-1 {
+  --gift-box: #2f6fd0;
+  --gift-lid: #1f4f9e;
+  --gift-bow: #f2b705;
+  --gift-bow-dark: #c48f00;
+} /* blue, gold bow */
+.gift-2 {
+  --gift-box: #f5c430;
+  --gift-lid: #d9a514;
+  --gift-bow: #c8102e;
+  --gift-bow-dark: #9e0c24;
+} /* yellow, red bow */
+.gift-3 {
+  --gift-box: #f07c1b;
+  --gift-lid: #c9600d;
+  --gift-bow: #2f6fd0;
+  --gift-bow-dark: #1f4f9e;
+} /* orange, blue bow */
+.gift-4 {
+  --gift-box: #d42a3f;
+  --gift-lid: #a5152a;
+  --gift-bow: #f2b705;
+  --gift-bow-dark: #c48f00;
+} /* red, gold bow */
 
 .gift-tag {
   position: relative;
@@ -650,7 +693,9 @@ main {
 }
 
 .panel.gift.is-filled .gift-tag {
-  box-shadow: inset 5px 0 0 var(--holly), 0 2px 0 rgba(0, 0, 0, 0.12);
+  box-shadow:
+    inset 5px 0 0 var(--holly),
+    0 2px 0 rgba(0, 0, 0, 0.12);
 }
 
 .gift-lid {
@@ -660,7 +705,13 @@ main {
   top: -4px;
   height: 24px;
   border-radius: 6px;
-  background: linear-gradient(to right, var(--gift-lid) calc(50% - 11px), var(--gift-bow) calc(50% - 11px), var(--gift-bow) calc(50% + 11px), var(--gift-lid) calc(50% + 11px));
+  background: linear-gradient(
+    to right,
+    var(--gift-lid) calc(50% - 11px),
+    var(--gift-bow) calc(50% - 11px),
+    var(--gift-bow) calc(50% + 11px),
+    var(--gift-lid) calc(50% + 11px)
+  );
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
 }
 
@@ -1113,7 +1164,9 @@ main {
   border-radius: 14px;
   background: var(--white);
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
 
 .tile:hover {

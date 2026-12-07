@@ -13,7 +13,14 @@ import {
 import { db } from "../lib/firebase";
 import { personKey, tidyName } from "../lib/names";
 import { resolvePerson, tally, winners } from "../lib/tally";
-import type { Category, DirectoryEntry, EventConfig, NomineeType, Person, Results } from "../lib/types";
+import type {
+  Category,
+  DirectoryEntry,
+  EventConfig,
+  NomineeType,
+  Person,
+  Results,
+} from "../lib/types";
 import type { Round } from "../lib/data";
 
 export interface PickDoc {
@@ -36,11 +43,19 @@ export async function loadPeople(): Promise<Person[]> {
   const s = await getDocs(collection(db, "people"));
   return s.docs.map((d): Person => {
     const x = d.data() as Omit<Person, "id">;
-    return { ...x, id: d.id, lastName: x.lastName ?? "", mergedInto: x.mergedInto ?? null };
+    return {
+      ...x,
+      id: d.id,
+      lastName: x.lastName ?? "",
+      mergedInto: x.mergedInto ?? null,
+    };
   });
 }
 
-export async function loadPicks(cats: Category[], round: Round): Promise<PicksByCat> {
+export async function loadPicks(
+  cats: Category[],
+  round: Round,
+): Promise<PicksByCat> {
   const out: PicksByCat = {};
   await Promise.all(
     cats.map(async (c) => {
@@ -89,7 +104,12 @@ function newCategoryId(title: string): string {
   return slug ? `${slug}-${rand}` : `cat-${rand}`;
 }
 
-export async function createCategory(input: { title: string; description: string; nomineeType: NomineeType; order: number }): Promise<void> {
+export async function createCategory(input: {
+  title: string;
+  description: string;
+  nomineeType: NomineeType;
+  order: number;
+}): Promise<void> {
   await setDoc(doc(db, "categories", newCategoryId(input.title)), {
     ...input,
     shortlist: [],
@@ -97,7 +117,10 @@ export async function createCategory(input: { title: string; description: string
   });
 }
 
-export async function updateCategory(id: string, patch: Partial<Omit<Category, "id">>): Promise<void> {
+export async function updateCategory(
+  id: string,
+  patch: Partial<Omit<Category, "id">>,
+): Promise<void> {
   await updateDoc(doc(db, "categories", id), patch);
 }
 
@@ -111,48 +134,88 @@ export async function rebuildDirectory(people: Person[]): Promise<void> {
   const map = new Map(people.map((p) => [p.id, p]));
   const approved: DirectoryEntry[] = people
     .filter((p) => p.status === "approved" && !p.mergedInto)
-    .map((p) => ({ id: p.id, firstName: p.firstName, lastName: p.lastName ?? "", year: p.year, role: p.role }))
+    .map((p) => ({
+      id: p.id,
+      firstName: p.firstName,
+      lastName: p.lastName ?? "",
+      year: p.year,
+      role: p.role,
+    }))
     .sort((a, b) => a.firstName.localeCompare(b.firstName));
   const aliases: Record<string, string> = {};
   for (const p of people) {
     if (!p.mergedInto) continue;
     const target = resolvePerson(p.id, map);
-    if (target && map.get(target)?.status === "approved") aliases[p.id] = target;
+    if (target && map.get(target)?.status === "approved")
+      aliases[p.id] = target;
   }
-  await setDoc(doc(db, "directory", "approved"), { people: approved, aliases, updatedAt: serverTimestamp() });
+  await setDoc(doc(db, "directory", "approved"), {
+    people: approved,
+    aliases,
+    updatedAt: serverTimestamp(),
+  });
 }
 
-export async function setStatus(ids: string[], status: Person["status"]): Promise<void> {
+export async function setStatus(
+  ids: string[],
+  status: Person["status"],
+): Promise<void> {
   const batch = writeBatch(db);
   for (const id of ids) batch.update(doc(db, "people", id), { status });
   await batch.commit();
 }
 
-export async function editPerson(p: Person, patch: { firstName: string; lastName: string; year: number | null }): Promise<void> {
+export async function editPerson(
+  p: Person,
+  patch: { firstName: string; lastName: string; year: number | null },
+): Promise<void> {
   const firstName = tidyName(patch.firstName);
   const lastName = tidyName(patch.lastName);
   const year = p.role === "teacher" ? null : patch.year;
-  await updateDoc(doc(db, "people", p.id), { firstName, lastName, year, key: personKey(firstName, lastName, year) });
+  await updateDoc(doc(db, "people", p.id), {
+    firstName,
+    lastName,
+    year,
+    key: personKey(firstName, lastName, year),
+  });
 }
 
 /** Merge duplicates into one surviving person; their votes follow automatically in every tally. */
-export async function mergePeople(sourceIds: string[], targetId: string): Promise<void> {
+export async function mergePeople(
+  sourceIds: string[],
+  targetId: string,
+): Promise<void> {
   const batch = writeBatch(db);
   for (const id of sourceIds) {
     if (id === targetId) continue;
-    batch.update(doc(db, "people", id), { mergedInto: targetId, status: "approved" });
+    batch.update(doc(db, "people", id), {
+      mergedInto: targetId,
+      status: "approved",
+    });
   }
-  batch.update(doc(db, "people", targetId), { status: "approved", mergedInto: null });
+  batch.update(doc(db, "people", targetId), {
+    status: "approved",
+    mergedInto: null,
+  });
   await batch.commit();
 }
 
 export async function unmerge(id: string): Promise<void> {
-  await updateDoc(doc(db, "people", id), { mergedInto: null, status: "pending" });
+  await updateDoc(doc(db, "people", id), {
+    mergedInto: null,
+    status: "pending",
+  });
 }
 
 // ---------- tallies ----------
-export function roundTally(picks: PickDoc[] | undefined, people: Map<string, Person>, onlyIds?: string[]) {
-  const ids = (picks ?? []).map((p) => p.personId).filter((id) => !onlyIds || onlyIds.includes(id));
+export function roundTally(
+  picks: PickDoc[] | undefined,
+  people: Map<string, Person>,
+  onlyIds?: string[],
+) {
+  const ids = (picks ?? [])
+    .map((p) => p.personId)
+    .filter((id) => !onlyIds || onlyIds.includes(id));
   return tally(ids, people);
 }
 
@@ -164,7 +227,11 @@ export function uniqueVoters(picks: PicksByCat): number {
 }
 
 // ---------- results ----------
-export async function publishResults(cats: Category[], votes: PicksByCat, people: Person[]): Promise<Results> {
+export async function publishResults(
+  cats: Category[],
+  votes: PicksByCat,
+  people: Person[],
+): Promise<Results> {
   const map = new Map(people.map((p) => [p.id, p]));
   const mentioned: Record<string, DirectoryEntry> = {};
   const categories = cats
@@ -176,18 +243,38 @@ export async function publishResults(cats: Category[], votes: PicksByCat, people
       for (const id of c.shortlist) counts[id] = t.counts[id] ?? 0;
       for (const id of Object.keys(counts)) {
         const p = map.get(id);
-        if (p) mentioned[id] = { id, firstName: p.firstName, lastName: p.lastName ?? "", year: p.year, role: p.role };
+        if (p)
+          mentioned[id] = {
+            id,
+            firstName: p.firstName,
+            lastName: p.lastName ?? "",
+            year: p.year,
+            role: p.role,
+          };
       }
-      return { catId: c.id, title: c.title, winnerIds: winners(counts), counts, total: t.total };
+      return {
+        catId: c.id,
+        title: c.title,
+        winnerIds: winners(counts),
+        counts,
+        total: t.total,
+      };
     });
   const results: Results = { categories, people: mentioned };
-  await setDoc(doc(db, "results", "final"), { ...results, publishedAt: serverTimestamp() });
+  await setDoc(doc(db, "results", "final"), {
+    ...results,
+    publishedAt: serverTimestamp(),
+  });
   return results;
 }
 
-export async function loadPublished(): Promise<(Results & { publishedAt?: Timestamp }) | null> {
+export async function loadPublished(): Promise<
+  (Results & { publishedAt?: Timestamp }) | null
+> {
   const s = await getDoc(doc(db, "results", "final"));
-  return s.exists() ? (s.data() as Results & { publishedAt?: Timestamp }) : null;
+  return s.exists()
+    ? (s.data() as Results & { publishedAt?: Timestamp })
+    : null;
 }
 
 export async function unpublishResults(): Promise<void> {

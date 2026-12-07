@@ -17,7 +17,8 @@ const env = import.meta.env;
 // In demo mode nothing talks to Firebase; placeholder values just keep the SDK from complaining.
 export const app = initializeApp({
   apiKey: env.VITE_FIREBASE_API_KEY || "demo-key",
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "demo-winter-awards.firebaseapp.com",
+  authDomain:
+    env.VITE_FIREBASE_AUTH_DOMAIN || "demo-winter-awards.firebaseapp.com",
   projectId: env.VITE_FIREBASE_PROJECT_ID || "demo-winter-awards",
   appId: env.VITE_FIREBASE_APP_ID || "demo-app",
 });
@@ -32,7 +33,9 @@ if (!DEMO && !usingEmulators && env.VITE_RECAPTCHA_SITE_KEY) {
 }
 
 // Demo mode: memory-only auth, so it never restores a saved login or contacts Google.
-export const auth = DEMO ? initializeAuth(app, { persistence: inMemoryPersistence }) : getAuth(app);
+export const auth = DEMO
+  ? initializeAuth(app, { persistence: inMemoryPersistence })
+  : getAuth(app);
 export const db = getFirestore(app);
 
 if (usingEmulators) {

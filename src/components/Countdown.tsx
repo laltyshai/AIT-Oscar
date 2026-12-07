@@ -5,7 +5,13 @@ interface Props {
 }
 
 // The UI is in English, so dates are too (otherwise a Russian-locale browser mixes languages).
-const fmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const fmt = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 export function formatWhen(d: Date): string {
   return fmt.format(d);

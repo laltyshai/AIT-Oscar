@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { percent, rank, resolvePerson, suggestShortlist, tally, winners } from "./tally";
+import {
+  percent,
+  rank,
+  resolvePerson,
+  suggestShortlist,
+  tally,
+  winners,
+} from "./tally";
 import type { Person } from "./types";
 
 function person(id: string, extra: Partial<Person> = {}): Person {
-  return { id, firstName: id, lastName: "", year: 1, role: "student", key: id, status: "approved", mergedInto: null, createdBy: "x", ...extra };
+  return {
+    id,
+    firstName: id,
+    lastName: "",
+    year: 1,
+    role: "student",
+    key: id,
+    status: "approved",
+    mergedInto: null,
+    createdBy: "x",
+    ...extra,
+  };
 }
 
 const people = new Map(

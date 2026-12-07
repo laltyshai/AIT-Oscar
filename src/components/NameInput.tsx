@@ -20,7 +20,14 @@ function splitName(raw: string): { firstName: string; lastName: string } {
 }
 
 /** Google-Form-style write-in with "already on the list" suggestions. */
-export default function NameInput({ role, people, disabled, onPickExisting, onAddNew, onCancel }: Props) {
+export default function NameInput({
+  role,
+  people,
+  disabled,
+  onPickExisting,
+  onAddNew,
+  onCancel,
+}: Props) {
   const id = useId();
   const [text, setText] = useState("");
   const [year, setYear] = useState<number | null>(null);
@@ -30,15 +37,26 @@ export default function NameInput({ role, people, disabled, onPickExisting, onAd
   const inputRef = useRef<HTMLInputElement>(null);
 
   const matches = useMemo(
-    () => (text.trim().length >= 2 ? suggest(text, people, { role, year: role === "student" ? year : null }) : []),
+    () =>
+      text.trim().length >= 2
+        ? suggest(text, people, {
+            role,
+            year: role === "student" ? year : null,
+          })
+        : [],
     [text, people, role, year],
   );
   const { firstName, lastName } = splitName(text);
   const exact = matches.find(
-    (m) => normalizeName(displayName(m)) === normalizeName(text) && (role === "teacher" || year == null || m.year === year),
+    (m) =>
+      normalizeName(displayName(m)) === normalizeName(text) &&
+      (role === "teacher" || year == null || m.year === year),
   );
   const canAdd = firstName.length >= 2 && !exact;
-  const options = [...matches.map((m) => ({ kind: "match" as const, m })), ...(canAdd ? [{ kind: "new" as const }] : [])];
+  const options = [
+    ...matches.map((m) => ({ kind: "match" as const, m })),
+    ...(canAdd ? [{ kind: "new" as const }] : []),
+  ];
 
   function addNew() {
     const fail = (msg: string) => {
@@ -46,11 +64,21 @@ export default function NameInput({ role, people, disabled, onPickExisting, onAd
       setOpen(false); // so the message isn't hidden under the list
     };
     if (firstName.length < 2) return fail("Type at least a first name.");
-    if (firstName.length > 40 || lastName.length > 40) return fail("That name is too long.");
-    if (!/^[\p{L}' -]+$/u.test(text.trim())) return fail("Use letters only, without numbers or symbols.");
-    if (role === "student" && year == null) return fail("Choose their year above so we can tell people with the same name apart.");
+    if (firstName.length > 40 || lastName.length > 40)
+      return fail("That name is too long.");
+    if (!/^[\p{L}' -]+$/u.test(text.trim()))
+      return fail("Use letters only, without numbers or symbols.");
+    if (role === "student" && year == null)
+      return fail(
+        "Choose their year above so we can tell people with the same name apart.",
+      );
     setError(null);
-    onAddNew({ firstName, lastName, year: role === "student" ? year : null, role });
+    onAddNew({
+      firstName,
+      lastName,
+      year: role === "student" ? year : null,
+      role,
+    });
   }
 
   function choose(i: number) {
@@ -109,7 +137,8 @@ export default function NameInput({ role, people, disabled, onPickExisting, onAd
 
       <div className="combo">
         <label htmlFor={`${id}-name`} className="field-label">
-          {role === "teacher" ? "Teacher's name" : "Name"} <span className="muted">(last name optional)</span>
+          {role === "teacher" ? "Teacher's name" : "Name"}{" "}
+          <span className="muted">(last name optional)</span>
         </label>
         <input
           ref={inputRef}
@@ -118,7 +147,9 @@ export default function NameInput({ role, people, disabled, onPickExisting, onAd
           type="text"
           autoComplete="off"
           spellCheck={false}
-          placeholder={role === "teacher" ? "e.g. Gulnara Akhmetova" : "e.g. Aidana"}
+          placeholder={
+            role === "teacher" ? "e.g. Gulnara Akhmetova" : "e.g. Aidana"
+          }
           value={text}
           disabled={disabled}
           role="combobox"
@@ -162,9 +193,15 @@ export default function NameInput({ role, people, disabled, onPickExisting, onAd
                   </>
                 ) : (
                   <>
-                    <span className="opt-name">Add "{text.trim()}" as a new name</span>
+                    <span className="opt-name">
+                      Add "{text.trim()}" as a new name
+                    </span>
                     <span className="opt-meta">
-                      {role === "teacher" ? "Teacher" : year ? yearLabel(year) : "choose a year first"}
+                      {role === "teacher"
+                        ? "Teacher"
+                        : year
+                          ? yearLabel(year)
+                          : "choose a year first"}
                     </span>
                   </>
                 )}
@@ -181,11 +218,21 @@ export default function NameInput({ role, people, disabled, onPickExisting, onAd
       )}
 
       <div className="name-actions">
-        <button type="button" className="btn btn-primary" disabled={disabled || !text.trim()} onClick={() => (exact ? onPickExisting(exact) : addNew())}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={disabled || !text.trim()}
+          onClick={() => (exact ? onPickExisting(exact) : addNew())}
+        >
           {exact ? `Nominate ${displayName(exact)}` : "Nominate"}
         </button>
         {onCancel && (
-          <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={disabled}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={onCancel}
+            disabled={disabled}
+          >
             Keep my current pick
           </button>
         )}
