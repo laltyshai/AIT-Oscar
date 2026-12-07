@@ -27,18 +27,27 @@ export default function Envelope({ result, people, open, onOpen }: Props) {
         <EnvFlapOpen />
         <div className="env-back" />
         <div className="env-card" aria-hidden={!open}>
-          <p className="env-card-kicker">{winners.length > 1 ? "Joint winners" : "And the winner is"}</p>
+          <p className="env-card-kicker">
+            {winners.length > 1 ? "Joint winners" : "And the winner is"}
+          </p>
           {winners.map((w) => (
             <p key={w.id} className="env-card-name">
               {displayName(w)}
             </p>
           ))}
-          {winners.length === 0 && <p className="env-card-name">No votes cast</p>}
+          {winners.length === 0 && (
+            <p className="env-card-name">No votes cast</p>
+          )}
         </div>
         <EnvFront />
         <EnvFlap />
         {!open && (
-          <button type="button" className="env-seal-btn" onClick={onOpen} aria-label={`Open the envelope for ${result.title}`}>
+          <button
+            type="button"
+            className="env-seal-btn"
+            onClick={onOpen}
+            aria-label={`Open the envelope for ${result.title}`}
+          >
             <img className="env-seal" src={SEAL} alt="" />
           </button>
         )}
@@ -53,7 +62,8 @@ export default function Envelope({ result, people, open, onOpen }: Props) {
       {open && (
         <div className="breakdown">
           <p className="breakdown-total">
-            {result.total} {result.total === 1 ? "vote" : "votes"} in this nomination
+            {result.total} {result.total === 1 ? "vote" : "votes"} in this
+            nomination
           </p>
           <ul className="bars" aria-label={`Vote share for ${result.title}`}>
             {ranked.map((r, i) => {
@@ -64,7 +74,10 @@ export default function Envelope({ result, people, open, onOpen }: Props) {
                 <li
                   key={r.id}
                   className={`bar-row ${isWinner ? "is-winner" : ""}`}
-                  style={{ ["--w" as string]: `${max ? (r.count / max) * 100 : 0}%`, ["--d" as string]: `${i * 90}ms` }}
+                  style={{
+                    ["--w" as string]: `${max ? (r.count / max) * 100 : 0}%`,
+                    ["--d" as string]: `${i * 90}ms`,
+                  }}
                   title={`${p ? displayName(p) : "Unknown"}: ${r.count} votes (${pct}%)`}
                 >
                   <span className="bar-label">
@@ -81,7 +94,12 @@ export default function Envelope({ result, people, open, onOpen }: Props) {
               );
             })}
           </ul>
-          <button type="button" className="btn btn-quiet" onClick={() => setShowTable((s) => !s)} aria-expanded={showTable}>
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => setShowTable((s) => !s)}
+            aria-expanded={showTable}
+          >
             {showTable ? "Hide exact numbers" : "Show exact numbers"}
           </button>
           {showTable && (
@@ -100,7 +118,11 @@ export default function Envelope({ result, people, open, onOpen }: Props) {
                     <td>{r.rank}</td>
                     <td>
                       {people[r.id] ? displayName(people[r.id]) : "Unknown"}
-                      {people[r.id] && <span className="muted">, {yearLabel(people[r.id].year)}</span>}
+                      {people[r.id] && (
+                        <span className="muted">
+                          , {yearLabel(people[r.id].year)}
+                        </span>
+                      )}
                     </td>
                     <td>{r.count}</td>
                     <td>{percent(r.count, result.total)}%</td>

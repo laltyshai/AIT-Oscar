@@ -4,20 +4,20 @@ A bright, Christmas-flavoured voting site for a university awards event, built w
 
 ## How the event works
 
-| Phase | What voters do | What organisers do |
-|---|---|---|
-| **Before** | See the countdown | Add nominations, set the schedule |
-| **Round 1: nominations** | Write in one person per nomination: first name, optional last name, year 1–4 (teachers: name only). Existing names are suggested as they type, Cyrillic or Latin. | Approve new names, merge duplicates, hide joke entries |
-| **Between rounds** | Wait | Build the shortlist (top 5 per nomination, ties flagged) |
-| **Round 2: final vote** | Pick one winner per nomination from the shortlist | Watch live stats |
-| **Voting closed** | Wait for the reveal | Click **Publish results** |
-| **Reveal** | Break each envelope's seal to see the winner and vote shares | Celebrate |
+| Phase                    | What voters do                                                                                                                                                    | What organisers do                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Before**               | See the countdown                                                                                                                                                 | Add nominations, set the schedule                        |
+| **Round 1: nominations** | Write in one person per nomination: first name, optional last name, year 1–4 (teachers: name only). Existing names are suggested as they type, Cyrillic or Latin. | Approve new names, merge duplicates, hide joke entries   |
+| **Between rounds**       | Wait                                                                                                                                                              | Build the shortlist (top 5 per nomination, ties flagged) |
+| **Round 2: final vote**  | Pick one winner per nomination from the shortlist                                                                                                                 | Watch live stats                                         |
+| **Voting closed**        | Wait for the reveal                                                                                                                                               | Click **Publish results**                                |
+| **Reveal**               | Break each envelope's seal to see the winner and vote shares                                                                                                      | Celebrate                                                |
 
 Voters can change their picks until each round closes. Partial ballots are fine.
 
 ### Rules the database enforces
 
-- **One ballot per browser.** Voters are Firebase *anonymous* users, so the browser remembers them with no login. Accepted trade-off: incognito mode or another device gives a second ballot. Turn on App Check (below) to block scripted voting.
+- **One ballot per browser.** Voters are Firebase _anonymous_ users, so the browser remembers them with no login. Accepted trade-off: incognito mode or another device gives a second ballot. Turn on App Check (below) to block scripted voting.
 - **Time windows.** Writes outside the configured times are rejected server-side, even from a tampered page.
 - **Results stay sealed.** Voters can never read votes. They can read `results/final` only after `revealAt`, and only if an organiser published it.
 - **Round 2 votes** must name someone on that category's shortlist.
@@ -92,6 +92,7 @@ tests, builds and publishes the site on every push to `main`.
    The address appears on the run's summary page.
 
 Notes:
+
 - GitHub Pages is free for public repositories. A private repo needs a paid GitHub plan.
 - GitHub Pages can't route every address to the app, so the workflow copies `index.html` to `404.html`.
   Shared links such as `/AIT-Oscar/vote` still open, though the browser receives them as a "404" page.
@@ -119,7 +120,7 @@ npm run typecheck
 
 ## Organiser checklist
 
-- [ ] Nominations added (5–10), with the teacher nomination set to *Teachers*
+- [ ] Nominations added (5–10), with the teacher nomination set to _Teachers_
 - [ ] Schedule set: nominations, then final vote, then reveal (the reveal is usually the ceremony moment)
 - [ ] During round 1: approve names daily (People → Waiting) so they show up as suggestions
 - [ ] After round 1: People → Duplicates → merge, then Shortlist → save every nomination

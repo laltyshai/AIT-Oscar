@@ -25,7 +25,9 @@ export default function Results() {
     return (
       <section className="page page-center">
         <h1 className="page-title">The envelopes are sealed</h1>
-        <p className="page-lead">Nobody can see the results here until the ceremony.</p>
+        <p className="page-lead">
+          Nobody can see the results here until the ceremony.
+        </p>
         <Countdown to={config.revealAt.toDate()} now={now} label="Opening" />
       </section>
     );
@@ -37,17 +39,23 @@ export default function Results() {
     return (
       <section className="page page-center">
         <h1 className="page-title">Results coming soon</h1>
-        <p className="page-lead">The organisers are about to hand over the envelopes. Refresh in a minute.</p>
+        <p className="page-lead">
+          The organisers are about to hand over the envelopes. Refresh in a
+          minute.
+        </p>
       </section>
     );
   }
 
-  const openAll = () => setOpened(new Set(results.categories.map((c) => c.catId)));
+  const openAll = () =>
+    setOpened(new Set(results.categories.map((c) => c.catId)));
 
   return (
     <section className="page">
       <h1 className="page-title">And the awards go to</h1>
-      <p className="page-lead">Break each seal to reveal the winner and how the votes fell.</p>
+      <p className="page-lead">
+        Break each seal to reveal the winner and how the votes fell.
+      </p>
       {opened.size < results.categories.length && (
         <button type="button" className="btn btn-ghost" onClick={openAll}>
           Open all envelopes

@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { loadCategories, loadConfig, loadDirectory } from "../lib/data";
 import { phaseAt, type Phase } from "../lib/phase";
 import type { Category, DirectoryEntry, EventConfig } from "../lib/types";
@@ -31,12 +38,25 @@ export function EventProvider({ children }: { children: ReactNode }) {
     let alive = true;
     Promise.all([loadConfig(), loadCategories(), loadDirectory()])
       .then(([config, categories, dir]) => {
-        if (alive) setState({ loading: false, error: null, config, categories, directory: dir.people, aliases: dir.aliases });
+        if (alive)
+          setState({
+            loading: false,
+            error: null,
+            config,
+            categories,
+            directory: dir.people,
+            aliases: dir.aliases,
+          });
       })
       .catch((e: unknown) => {
         console.error(e);
         if (alive)
-          setState((s) => ({ ...s, loading: false, error: "We couldn't reach the voting server. Check your connection and reload the page." }));
+          setState((s) => ({
+            ...s,
+            loading: false,
+            error:
+              "We couldn't reach the voting server. Check your connection and reload the page.",
+          }));
       });
     return () => {
       alive = false;

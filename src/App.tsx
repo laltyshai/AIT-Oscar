@@ -47,9 +47,13 @@ function VoterShell() {
           <span>{title}</span>
         </Link>
         <nav aria-label="Main">
-          {ev.phase === "nominate" && <NavLink to="/nominate">Nominate</NavLink>}
+          {ev.phase === "nominate" && (
+            <NavLink to="/nominate">Nominate</NavLink>
+          )}
           {ev.phase === "vote" && <NavLink to="/vote">Vote</NavLink>}
-          {(ev.phase === "waiting" || ev.phase === "reveal") && <NavLink to="/results">Results</NavLink>}
+          {(ev.phase === "waiting" || ev.phase === "reveal") && (
+            <NavLink to="/results">Results</NavLink>
+          )}
         </nav>
         <ChristmasLights />
       </header>
@@ -77,7 +81,10 @@ function VoterShell() {
       {DEMO && <DemoBar />}
       <footer className="footer">
         <SnowCap />
-        <p>Your ballot is remembered by this browser. You can change it until the round closes.</p>
+        <p>
+          Your ballot is remembered by this browser. You can change it until the
+          round closes.
+        </p>
       </footer>
     </div>
   );

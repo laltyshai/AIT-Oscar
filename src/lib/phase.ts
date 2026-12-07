@@ -19,7 +19,10 @@ export function phaseAt(c: EventConfig, now: Date = new Date()): Phase {
 }
 
 /** The next moment the phase changes, with a human label for the countdown. */
-export function nextMilestone(c: EventConfig, now: Date = new Date()): { at: Date; label: string } | null {
+export function nextMilestone(
+  c: EventConfig,
+  now: Date = new Date(),
+): { at: Date; label: string } | null {
   const steps: [keyof EventConfig, string][] = [
     ["nominateOpensAt", "Nominations open"],
     ["nominateClosesAt", "Nominations close"],
@@ -35,7 +38,16 @@ export function nextMilestone(c: EventConfig, now: Date = new Date()): { at: Dat
 }
 
 /** Returns the config's dates in the order they must follow, with any ordering problems. */
-export function scheduleProblems(c: Pick<EventConfig, "nominateOpensAt" | "nominateClosesAt" | "voteOpensAt" | "voteClosesAt" | "revealAt">): string[] {
+export function scheduleProblems(
+  c: Pick<
+    EventConfig,
+    | "nominateOpensAt"
+    | "nominateClosesAt"
+    | "voteOpensAt"
+    | "voteClosesAt"
+    | "revealAt"
+  >,
+): string[] {
   const order = [
     ["Nominations open", c.nominateOpensAt],
     ["Nominations close", c.nominateClosesAt],

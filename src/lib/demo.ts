@@ -5,9 +5,18 @@
 import { Timestamp } from "firebase/firestore";
 import { tidyName } from "./names";
 import { winners } from "./tally";
-import type { Category, DirectoryEntry, EventConfig, NomineeType, Person, Results } from "./types";
+import type {
+  Category,
+  DirectoryEntry,
+  EventConfig,
+  NomineeType,
+  Person,
+  Results,
+} from "./types";
 
-export const DEMO = import.meta.env.VITE_DEMO === "true" || !import.meta.env.VITE_FIREBASE_API_KEY;
+export const DEMO =
+  import.meta.env.VITE_DEMO === "true" ||
+  !import.meta.env.VITE_FIREBASE_API_KEY;
 
 export type DemoPhase = "nominate" | "vote" | "reveal";
 type Round = "nominations" | "votes";
@@ -27,7 +36,11 @@ function read(): Store {
   } catch {
     // first visit or unreadable: start fresh
   }
-  return { phase: "nominate", picks: { nominations: {}, votes: {} }, people: {} };
+  return {
+    phase: "nominate",
+    picks: { nominations: {}, votes: {} },
+    people: {},
+  };
 }
 
 function write(s: Store) {
@@ -38,7 +51,11 @@ export function demoPhase(): DemoPhase {
   return read().phase;
 }
 
-const PHASE_PAGE: Record<DemoPhase, string> = { nominate: "nominate", vote: "vote", reveal: "results" };
+const PHASE_PAGE: Record<DemoPhase, string> = {
+  nominate: "nominate",
+  vote: "vote",
+  reveal: "results",
+};
 
 /** Switch what the demo shows and open that stage's page (a full load, so everything starts fresh). */
 export function setDemoPhase(phase: DemoPhase) {
@@ -48,7 +65,11 @@ export function setDemoPhase(phase: DemoPhase) {
 
 /** Forget this browser's demo picks and write-ins. */
 export function resetDemo() {
-  write({ phase: read().phase, picks: { nominations: {}, votes: {} }, people: {} });
+  write({
+    phase: read().phase,
+    picks: { nominations: {}, votes: {} },
+    people: {},
+  });
   location.reload();
 }
 
@@ -62,7 +83,9 @@ const SCHEDULES: Record<DemoPhase, number[]> = {
 };
 
 export function demoConfig(): EventConfig {
-  const [a, b, c, d, e] = SCHEDULES[demoPhase()].map((h) => Timestamp.fromMillis(Date.now() + h * H));
+  const [a, b, c, d, e] = SCHEDULES[demoPhase()].map((h) =>
+    Timestamp.fromMillis(Date.now() + h * H),
+  );
   return {
     title: "AIT Winter Awards",
     subtitle: "Celebrating the people who made 2026",
@@ -74,7 +97,12 @@ export function demoConfig(): EventConfig {
   };
 }
 
-const person = (id: string, firstName: string, lastName: string, year: number | null): DirectoryEntry => ({
+const person = (
+  id: string,
+  firstName: string,
+  lastName: string,
+  year: number | null,
+): DirectoryEntry => ({
   id,
   firstName,
   lastName,
@@ -97,13 +125,55 @@ export const DEMO_PEOPLE: DirectoryEntry[] = [
 ];
 
 const CATS: [string, string, string, NomineeType, string[]][] = [
-  ["debugger", "Best Debugger", "Finds the bug while everyone else is still reading the stack trace.", "student", ["s1", "s2", "s3", "s4", "s5"]],
-  ["friday", "Fearless Friday Deployer", "Ships to production at 5 pm on a Friday and somehow it works.", "student", ["s2", "s5", "s7", "s8", "s6"]],
-  ["groupchat", "Group Chat Hero", "Answers every 'is there a deadline tomorrow?' at 2 am.", "student", ["s4", "s1", "s6", "s7", "s3"]],
-  ["buddy", "Best Study Buddy", "The one you want next to you before the algorithms exam.", "student", ["s8", "s3", "s1", "s2", "s5"]],
-  ["rising", "Rising Star", "A first- or second-year who already codes like a senior.", "student", ["s3", "s6", "s1", "s5"]],
-  ["vibes", "Main Character Energy", "Walks into the lab like it's a movie scene.", "student", ["s7", "s4", "s8", "s2", "s1"]],
-  ["teacher", "Teacher of the Year", "The teacher who made the hardest subject make sense.", "teacher", ["t1", "t2", "t3"]],
+  [
+    "debugger",
+    "Best Debugger",
+    "Finds the bug while everyone else is still reading the stack trace.",
+    "student",
+    ["s1", "s2", "s3", "s4", "s5"],
+  ],
+  [
+    "friday",
+    "Fearless Friday Deployer",
+    "Ships to production at 5 pm on a Friday and somehow it works.",
+    "student",
+    ["s2", "s5", "s7", "s8", "s6"],
+  ],
+  [
+    "groupchat",
+    "Group Chat Hero",
+    "Answers every 'is there a deadline tomorrow?' at 2 am.",
+    "student",
+    ["s4", "s1", "s6", "s7", "s3"],
+  ],
+  [
+    "buddy",
+    "Best Study Buddy",
+    "The one you want next to you before the algorithms exam.",
+    "student",
+    ["s8", "s3", "s1", "s2", "s5"],
+  ],
+  [
+    "rising",
+    "Rising Star",
+    "A first- or second-year who already codes like a senior.",
+    "student",
+    ["s3", "s6", "s1", "s5"],
+  ],
+  [
+    "vibes",
+    "Main Character Energy",
+    "Walks into the lab like it's a movie scene.",
+    "student",
+    ["s7", "s4", "s8", "s2", "s1"],
+  ],
+  [
+    "teacher",
+    "Teacher of the Year",
+    "The teacher who made the hardest subject make sense.",
+    "teacher",
+    ["t1", "t2", "t3"],
+  ],
 ];
 
 export function demoCategories(): Category[] {
@@ -140,7 +210,13 @@ export function demoResults(): Results | null {
     const mine = store.picks.votes[c.id];
     if (mine && mine in counts) counts[mine] += 1;
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    return { catId: c.id, title: c.title, winnerIds: winners(counts), counts, total };
+    return {
+      catId: c.id,
+      title: c.title,
+      winnerIds: winners(counts),
+      counts,
+      total,
+    };
   });
   return { categories, people: byId };
 }
@@ -150,7 +226,11 @@ export function demoLoadPicks(round: Round): Record<string, string> {
   return { ...read().picks[round] };
 }
 
-export function demoSavePick(round: Round, catId: string, personId: string | null) {
+export function demoSavePick(
+  round: Round,
+  catId: string,
+  personId: string | null,
+) {
   const s = read();
   if (personId) s.picks[round][catId] = personId;
   else delete s.picks[round][catId];
@@ -162,7 +242,15 @@ export function demoOwnPerson(id: string) {
 }
 
 /** A write-in: stored as "waiting for approval", one per nomination (replaced if changed). */
-export function demoAddPerson(catId: string, np: { firstName: string; lastName: string; year: number | null; role: NomineeType }): string {
+export function demoAddPerson(
+  catId: string,
+  np: {
+    firstName: string;
+    lastName: string;
+    year: number | null;
+    role: NomineeType;
+  },
+): string {
   const s = read();
   const id = `demo_${catId}`;
   s.people[id] = {

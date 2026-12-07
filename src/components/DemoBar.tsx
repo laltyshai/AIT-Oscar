@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { demoPhase, resetDemo, setDemoPhase, type DemoPhase } from "../lib/demo";
+import {
+  demoPhase,
+  resetDemo,
+  setDemoPhase,
+  type DemoPhase,
+} from "../lib/demo";
 
 const PHASES: [DemoPhase, string][] = [
   ["nominate", "Nominations"],
@@ -14,7 +19,11 @@ export default function DemoBar() {
 
   if (!open)
     return (
-      <button type="button" className="demo-bar demo-bar-min" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="demo-bar demo-bar-min"
+        onClick={() => setOpen(true)}
+      >
         Demo
       </button>
     );
@@ -24,9 +33,19 @@ export default function DemoBar() {
       <p className="demo-bar-text">
         <strong>Demo.</strong> Sample data; your choices stay in this browser.
       </p>
-      <div className="demo-bar-phases" role="group" aria-label="Show the site during">
+      <div
+        className="demo-bar-phases"
+        role="group"
+        aria-label="Show the site during"
+      >
         {PHASES.map(([p, label]) => (
-          <button key={p} type="button" aria-pressed={p === current} className={p === current ? "is-on" : ""} onClick={() => setDemoPhase(p)}>
+          <button
+            key={p}
+            type="button"
+            aria-pressed={p === current}
+            className={p === current ? "is-on" : ""}
+            onClick={() => setDemoPhase(p)}
+          >
             {label}
           </button>
         ))}
@@ -34,7 +53,12 @@ export default function DemoBar() {
       <button type="button" className="demo-bar-link" onClick={resetDemo}>
         Reset
       </button>
-      <button type="button" className="demo-bar-link" onClick={() => setOpen(false)} aria-label="Hide demo controls">
+      <button
+        type="button"
+        className="demo-bar-link"
+        onClick={() => setOpen(false)}
+        aria-label="Hide demo controls"
+      >
         Hide
       </button>
     </aside>

@@ -14,7 +14,10 @@ export default function Vote() {
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const byId = useMemo(() => new Map(directory.map((p) => [p.id, p])), [directory]);
+  const byId = useMemo(
+    () => new Map(directory.map((p) => [p.id, p])),
+    [directory],
+  );
   const ready = categories.filter((c) => c.shortlist.length > 0);
 
   useEffect(() => {
@@ -29,7 +32,10 @@ export default function Vote() {
         setPicks(raw);
       } catch (e) {
         console.error(e);
-        if (alive) setError("We couldn't load your ballot. Reload the page to try again.");
+        if (alive)
+          setError(
+            "We couldn't load your ballot. Reload the page to try again.",
+          );
       } finally {
         if (alive) setLoading(false);
       }
@@ -41,7 +47,8 @@ export default function Vote() {
 
   if (!config) return null;
   if (phase !== "vote") {
-    const before = phase === "before" || phase === "nominate" || phase === "shortlisting";
+    const before =
+      phase === "before" || phase === "nominate" || phase === "shortlisting";
     return (
       <section className="page">
         <h1 className="page-title">Final vote</h1>
@@ -65,11 +72,16 @@ export default function Vote() {
     <section className="page">
       <h1 className="page-title">Round two: pick the winners</h1>
       <p className="page-lead">
-        One vote per nomination. Your choice saves as soon as you tap it, and you can change it until{" "}
-        {formatWhen(config.voteClosesAt.toDate())}.
+        One vote per nomination. Your choice saves as soon as you tap it, and
+        you can change it until {formatWhen(config.voteClosesAt.toDate())}.
       </p>
       <p className="progress" aria-live="polite">
-        <span className="progress-bar" style={{ ["--p" as string]: `${(done / Math.max(ready.length, 1)) * 100}%` }} />
+        <span
+          className="progress-bar"
+          style={{
+            ["--p" as string]: `${(done / Math.max(ready.length, 1)) * 100}%`,
+          }}
+        />
         {done} of {ready.length} voted
       </p>
       {error && (
@@ -105,7 +117,10 @@ export default function Vote() {
       )}
       {!loading && done === ready.length && ready.length > 0 && (
         <div className="notice notice-ok">
-          <p>That's every nomination. Thank you for voting! The envelopes open {formatWhen(config.revealAt.toDate())}.</p>
+          <p>
+            That's every nomination. Thank you for voting! The envelopes open{" "}
+            {formatWhen(config.revealAt.toDate())}.
+          </p>
         </div>
       )}
     </section>
@@ -152,15 +167,26 @@ function CategoryVote({
       <fieldset className="vote-set" disabled={busy}>
         <legend className="panel-head">
           <span className="panel-title">{cat.title}</span>
-          {cat.description && <span className="panel-desc">{cat.description}</span>}
+          {cat.description && (
+            <span className="panel-desc">{cat.description}</span>
+          )}
         </legend>
         <div className="tiles">
           {cat.shortlist.map((pid) => {
             const p = byId.get(pid);
             const name = p ? displayName(p) : "Nominee";
             return (
-              <label key={pid} className={`tile ${current === pid ? "is-on" : ""}`}>
-                <input type="radio" name={`vote-${cat.id}`} value={pid} checked={current === pid} onChange={() => choose(pid)} />
+              <label
+                key={pid}
+                className={`tile ${current === pid ? "is-on" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name={`vote-${cat.id}`}
+                  value={pid}
+                  checked={current === pid}
+                  onChange={() => choose(pid)}
+                />
                 <span className="tile-initial" aria-hidden="true">
                   {name[0]}
                 </span>
@@ -171,7 +197,11 @@ function CategoryVote({
           })}
         </div>
         {current && (
-          <button type="button" className="btn btn-quiet" onClick={() => choose(null)}>
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => choose(null)}
+          >
             Clear my vote
           </button>
         )}

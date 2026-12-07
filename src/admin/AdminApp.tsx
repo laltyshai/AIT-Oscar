@@ -1,6 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { loadCategories, loadConfig } from "../lib/data";
 import { phaseAt, type Phase } from "../lib/phase";
@@ -46,8 +59,10 @@ function DemoAdminNotice() {
       <img src={SEAL} alt="" width={56} height={56} />
       <h1>Organiser dashboard</h1>
       <p>
-        This copy of the site is a demo with sample data, so there's no dashboard yet. Once the site is connected to Firebase, organisers
-        sign in here to add nominations, approve names, build the shortlist, watch the statistics and publish the results.
+        This copy of the site is a demo with sample data, so there's no
+        dashboard yet. Once the site is connected to Firebase, organisers sign
+        in here to add nominations, approve names, build the shortlist, watch
+        the statistics and publish the results.
       </p>
       <Link to="/" className="btn btn-primary">
         Back to the voting site
@@ -69,7 +84,8 @@ function RealAdminApp() {
     [],
   );
 
-  if (user === undefined) return <p className="loading">Checking your session…</p>;
+  if (user === undefined)
+    return <p className="loading">Checking your session…</p>;
   if (!user || user.isAnonymous) return <Login />;
   if (allowed === null) return <p className="loading">Checking access…</p>;
   if (!allowed)
@@ -77,8 +93,9 @@ function RealAdminApp() {
       <div className="admin admin-gate">
         <h1>No admin access</h1>
         <p>
-          You're signed in as {user.email}, but this account isn't an organiser. Ask the project owner to add a document with your
-          user id in the <code>admins</code> collection:
+          You're signed in as {user.email}, but this account isn't an organiser.
+          Ask the project owner to add a document with your user id in the{" "}
+          <code>admins</code> collection:
         </p>
         <p>
           <code>{user.uid}</code>
@@ -117,11 +134,23 @@ function Login() {
       <form onSubmit={submit} className="stack">
         <label>
           <span className="field-label">Email</span>
-          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label>
           <span className="field-label">Password</span>
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
         </label>
         {err && (
           <p className="field-error" role="alert">
@@ -138,7 +167,9 @@ function Login() {
 }
 
 function Dashboard({ user }: { user: User }) {
-  const [data, setData] = useState<Omit<AdminState, "refresh" | "refreshing" | "phase" | "peopleById">>({
+  const [data, setData] = useState<
+    Omit<AdminState, "refresh" | "refreshing" | "phase" | "peopleById">
+  >({
     config: null,
     categories: [],
     people: [],
@@ -152,12 +183,21 @@ function Dashboard({ user }: { user: User }) {
     setRefreshing(true);
     setError(null);
     try {
-      const [config, categories, people] = await Promise.all([loadConfig(), loadCategories(true), loadPeople()]);
-      const [nominations, votes] = await Promise.all([loadPicks(categories, "nominations"), loadPicks(categories, "votes")]);
+      const [config, categories, people] = await Promise.all([
+        loadConfig(),
+        loadCategories(true),
+        loadPeople(),
+      ]);
+      const [nominations, votes] = await Promise.all([
+        loadPicks(categories, "nominations"),
+        loadPicks(categories, "votes"),
+      ]);
       setData({ config, categories, people, nominations, votes });
     } catch (e) {
       console.error(e);
-      setError("Couldn't load data. Check your connection and that this account is an admin.");
+      setError(
+        "Couldn't load data. Check your connection and that this account is an admin.",
+      );
     } finally {
       setRefreshing(false);
     }
@@ -178,7 +218,9 @@ function Dashboard({ user }: { user: User }) {
     [data, refresh, refreshing],
   );
 
-  const pending = data.people.filter((p) => p.status === "pending" && !p.mergedInto).length;
+  const pending = data.people.filter(
+    (p) => p.status === "pending" && !p.mergedInto,
+  ).length;
 
   return (
     <Ctx.Provider value={value}>
@@ -189,7 +231,11 @@ function Dashboard({ user }: { user: User }) {
             <span>Organiser dashboard</span>
           </Link>
           <div className="admin-top-actions">
-            <button className="btn btn-ghost" onClick={refresh} disabled={refreshing}>
+            <button
+              className="btn btn-ghost"
+              onClick={refresh}
+              disabled={refreshing}
+            >
               {refreshing ? "Refreshing…" : "Refresh data"}
             </button>
             <span className="muted admin-user">{user.email}</span>
