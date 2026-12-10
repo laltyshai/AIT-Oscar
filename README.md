@@ -41,6 +41,8 @@ Merged people keep `mergedInto`. Every tally follows the chain, so votes for "Ai
 
 ## Set up Firebase (one time)
 
+The project uses [Bun](https://bun.sh) to install packages and run scripts. Install it, then run `bun install` in the project folder.
+
 1. Create a project at <https://console.firebase.google.com> (the free Spark plan is enough).
 2. **Build → Authentication → Sign-in method:** enable **Anonymous** and **Email/Password**.
 3. **Build → Firestore Database:** create a database (production mode).
@@ -50,8 +52,8 @@ Merged people keep `mergedInto`. Every tally follows the chain, so votes for "Ai
 7. Put the project id in `.firebaserc`.
 8. Deploy:
    ```powershell
-   npx firebase login
-   npm run deploy
+   bunx firebase login
+   bun run deploy
    ```
    This builds the site and deploys hosting and security rules.
 9. Open `https://<project>.web.app/admin`, sign in, then set the **Schedule** and add **Nominations**.
@@ -67,7 +69,7 @@ can be shown. The organiser page only shows a note in demo mode. Useful for show
 Firebase is set up; just enable GitHub Pages (step 2 below) and push.
 
 ```powershell
-npm run dev                # local demo (no .env.local)
+bun run dev                # local demo (no .env.local)
 ```
 
 To force demo mode even with keys present, build with `VITE_DEMO=true`.
@@ -86,7 +88,7 @@ tests, builds and publishes the site on every push to `main`.
 4. **Firebase console → Authentication → Settings → Authorized domains → Add domain:** `<user>.github.io`.
 5. Publish the database security rules once (and again whenever `firestore.rules` changes):
    ```powershell
-   npx firebase deploy --only firestore:rules
+   bunx firebase deploy --only firestore:rules
    ```
 6. Push to `main`, or run the workflow by hand under **Actions → Deploy to GitHub Pages → Run workflow**.
    The address appears on the run's summary page.
@@ -97,15 +99,15 @@ Notes:
 - GitHub Pages can't route every address to the app, so the workflow copies `index.html` to `404.html`.
   Shared links such as `/AIT-Oscar/vote` still open, though the browser receives them as a "404" page.
 - The base path comes from the `BASE_PATH` variable (see `vite.config.ts`). Without it the build targets `/`,
-  so `npm run deploy` to Firebase Hosting keeps working.
+  so `bun run deploy` to Firebase Hosting keeps working.
 
 ## Run locally with emulators (no Firebase project needed)
 
 ```powershell
-npm install
-npm run emulators          # terminal 1: Auth + Firestore emulators, UI at http://localhost:4000
-npm run seed               # terminal 2: demo data, round 1 open (also: npm run seed -- vote / reveal)
-npm run dev:emu            # http://localhost:5173 and http://localhost:5173/admin
+bun install
+bun run emulators          # terminal 1: Auth + Firestore emulators, UI at http://localhost:4000
+bun run seed               # terminal 2: demo data, round 1 open (also: bun run seed vote / reveal)
+bun run dev:emu            # http://localhost:5173 and http://localhost:5173/admin
 ```
 
 The emulator admin account is `admin@demo.test`. Its password is in `scripts/seed-emulator.mjs`. That account exists only in the local emulator.
@@ -113,9 +115,9 @@ The emulator admin account is `admin@demo.test`. Its password is in `scripts/see
 ## Tests
 
 ```powershell
-npm test                   # name matching, transliteration, tallies, ties, shortlist
-npm run test:rules         # 17 security-rule tests against the Firestore emulator (needs Java)
-npm run typecheck
+bun run test               # name matching, transliteration, tallies, ties, shortlist
+bun run test:rules         # 17 security-rule tests against the Firestore emulator (needs Java)
+bun run typecheck
 ```
 
 ## Organiser checklist
