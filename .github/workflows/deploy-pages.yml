@@ -25,10 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
+          bun-version: latest
 
       # Without Firebase secrets the site is built in demo mode (sample data, saved only in the
       # visitor's browser). Add the secrets later and the next run builds the real version.
@@ -40,10 +39,10 @@ jobs:
             echo "::warning::No VITE_FIREBASE_* secrets found, so this is a DEMO build. Add them under Settings → Secrets and variables → Actions to go live (see README)."
           fi
 
-      - run: npm ci
+      - run: bun install --frozen-lockfile
 
       - name: Unit tests
-        run: npm test
+        run: bun run test
 
       - name: Build
         env:
@@ -54,7 +53,7 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
           VITE_RECAPTCHA_SITE_KEY: ${{ secrets.VITE_RECAPTCHA_SITE_KEY }}
-        run: npm run build
+        run: bun run build
 
       # GitHub Pages can't route every URL to the app. Serving the app as the 404 page
       # makes shared links like /AIT-Oscar/vote or /AIT-Oscar/admin still open it.
