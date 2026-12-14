@@ -1,142 +1,123 @@
 # Winter Awards: Oscar-style nominations and voting
 
-A bright, Christmas-flavoured voting site for a university awards event, built with React, TypeScript and Vite on Firebase (Auth + Firestore + Hosting). There's no custom backend: every fairness rule is enforced by `firestore.rules`.
+A Christmas-flavoured voting site for a university awards event, built with **Laravel for Rust** (`laravel-rust` 0.3), Inertia + React + TypeScript and PostgreSQL. Every fairness rule lives on the server, in `src/actions/`.
 
 ## How the event works
 
-| Phase                    | What voters do                                                                                                                                                    | What organisers do                                       |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| **Before**               | See the countdown                                                                                                                                                 | Add nominations, set the schedule                        |
-| **Round 1: nominations** | Write in one person per nomination: first name, optional last name, year 1–4 (teachers: name only). Existing names are suggested as they type, Cyrillic or Latin. | Approve new names, merge duplicates, hide joke entries   |
-| **Between rounds**       | Wait                                                                                                                                                              | Build the shortlist (top 5 per nomination, ties flagged) |
-| **Round 2: final vote**  | Pick one winner per nomination from the shortlist                                                                                                                 | Watch live stats                                         |
-| **Voting closed**        | Wait for the reveal                                                                                                                                               | Click **Publish results**                                |
-| **Reveal**               | Break each envelope's seal to see the winner and vote shares                                                                                                      | Celebrate                                                |
+| Phase                    | What voters do                                                                                     | What organisers do                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Before**               | See the countdown                                                                                  | Add nominations, set the schedule                        |
+| **Round 1: nominations** | Write in one person per nomination (first name, optional last name, year 1–4; teachers: name only) | Approve new names, merge duplicates, hide joke entries   |
+| **Between rounds**       | Wait                                                                                               | Build the shortlist (top 5 per nomination, ties flagged) |
+| **Round 2: final vote**  | Pick one winner per nomination from the shortlist                                                  | Watch live stats                                         |
+| **Voting closed**        | Wait for the reveal                                                                                | Click **Publish results**                                |
+| **Reveal**               | Break each envelope's seal to see the winner and vote shares                                       | Celebrate                                                |
 
-Voters can change their picks until each round closes. Partial ballots are fine.
+The phase is computed from five timestamps (`event_config`). Voters can change their picks until each round closes.
 
-### Rules the database enforces
+### Rules the server enforces
 
-- **One ballot per browser.** Voters are Firebase _anonymous_ users, so the browser remembers them with no login. Accepted trade-off: incognito mode or another device gives a second ballot. Turn on App Check (below) to block scripted voting.
-- **Time windows.** Writes outside the configured times are rejected server-side, even from a tampered page.
-- **Results stay sealed.** Voters can never read votes. They can read `results/final` only after `revealAt`, and only if an organiser published it.
-- **Round 2 votes** must name someone on that category's shortlist.
-- **Write-ins** are created as `pending` only. Their ids are `{uid}_{categoryId}[_2..9]`, which caps spam per browser. Voters can't approve anything.
-- **Admins** are email/password users with a document at `admins/{uid}`.
+- **One ballot per browser.** A voter is an anonymous id kept in the session cookie. Incognito mode or another device gives a second ballot (accepted trade-off). The `/data` routes sit behind the web group's CSRF protection.
+- **Time windows.** Nominations are accepted only in round 1 and votes only in round 2 (`409` otherwise).
+- **Results stay sealed.** Voters can never read votes. `GET /data/results` returns `null` until `reveal_at` has passed and an organiser has published.
+- **Round 2 votes** must name someone on that category's shortlist (`422`).
+- **Write-ins** are stored as `pending`. A voter may write in at most 9 new names per category; replacing a still-pending write-in edits it in place.
+- **Organisers** are users with `is_admin = true`, signing in with email and password (login is throttled, 5 failed attempts per minute).
 
-### Data model (Firestore)
+### Data model
 
 ```
-config/event                       title, subtitle, 5 phase timestamps
-admins/{uid}                       {} (created by hand)
-categories/{catId}                 title, description, order, nomineeType, shortlist[], archived
-categories/{catId}/nominations/{uid}   { personId, updatedAt }   round 1
-categories/{catId}/votes/{uid}         { personId, updatedAt }   round 2
-people/{personId}                  firstName, lastName, year|null, role, key, status, mergedInto
-directory/approved                 public autocomplete list + merge aliases (1 read per visitor)
-results/final                      published tallies, readable after reveal
+event_config        5 timestamps, a single row
+categories          title, description, position, nominee_type, shortlist (json of person ids), archived
+people              first/last name, year, role, key, status (pending|approved|hidden), merged_into, created_by
+nominations         round 1: unique (category_id, voter_id) -> person_id
+votes               round 2: unique (category_id, voter_id) -> person_id
+published_results   the tallies an organiser published (json)
+users               organisers (is_admin)
 ```
 
-Merged people keep `mergedInto`. Every tally follows the chain, so votes for "Aidana" and "Айдана К." add up.
+Merged people keep `merged_into`; every tally follows the chain, so votes for "Aidana" and "Айдана К." add up.
 
-## Set up Firebase (one time)
+## Pages
 
-The project uses [Bun](https://bun.sh) to install packages and run scripts. Install it, then run `bun install` in the project folder.
+| Page                  | Route                                                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Home                  | `GET /`                                                                                                              |
+| Nominations (round 1) | `GET /nominate`                                                                                                      |
+| Final vote (round 2)  | `GET /vote`                                                                                                          |
+| Results               | `GET /results`                                                                                                       |
+| Organiser sign in     | `GET /admin/login`                                                                                                   |
+| Organiser dashboard   | `GET /admin` (overview) and `/admin/{schedule,nominations,people,shortlist,results}`; non-organisers see "No access" |
 
-1. Create a project at <https://console.firebase.google.com> (the free Spark plan is enough).
-2. **Build → Authentication → Sign-in method:** enable **Anonymous** and **Email/Password**.
-3. **Build → Firestore Database:** create a database (production mode).
-4. **Authentication → Users → Add user:** add the organiser's email and password. Copy the **User UID**.
-5. **Firestore → Start collection** `admins`, document id = that UID, no fields needed.
-6. **Project settings → Your apps → Web app:** register an app, then copy the config values into `.env.local` (see `.env.example`).
-7. Put the project id in `.firebaserc`.
-8. Deploy:
-   ```powershell
-   bunx firebase login
-   bun run deploy
-   ```
-   This builds the site and deploys hosting and security rules.
-9. Open `https://<project>.web.app/admin`, sign in, then set the **Schedule** and add **Nominations**.
+## JSON endpoints
 
-Optional: **App Check.** Create a reCAPTCHA v3 key, register it under App Check in the console, put the site key in `VITE_RECAPTCHA_SITE_KEY`, and enforce App Check for Firestore once you've seen traffic come through.
+Voter side (no login, session cookie + `X-XSRF-TOKEN` header):
 
-## Demo mode (no Firebase needed)
+| Endpoint                               | Purpose                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /data/event`                      | Schedule, categories, approved names and merge aliases                   |
+| `GET /data/picks/{nominations\|votes}` | This browser's picks, plus the names it wrote in itself                  |
+| `PUT /data/nominations/{category}`     | `{ existingId }` or `{ newPerson: { firstName, lastName, year, role } }` |
+| `DELETE /data/nominations/{category}`  | Withdraw a nomination                                                    |
+| `PUT /data/votes/{category}`           | `{ personId }`                                                           |
+| `DELETE /data/votes/{category}`        | Clear a vote                                                             |
+| `GET /data/results`                    | Published results after the reveal, `null` before                        |
 
-If the build has no Firebase API key, the site runs as a **demo**: sample nominations and people,
-and every visitor's nominations and votes are kept only in their own browser. A small "Demo" bar at the
-bottom switches the whole site between **Nominations**, **Final vote** and **Results**, so every screen
-can be shown. The organiser page only shows a note in demo mode. Useful for showing the design before
-Firebase is set up; just enable GitHub Pages (step 2 below) and push.
+Organiser side (`/admin/data/*`, signed in as an admin: `401` for guests, `403` for other users):
 
-```powershell
-bun run dev                # local demo (no .env.local)
+| Endpoint                                         | Purpose                                           |
+| ------------------------------------------------ | ------------------------------------------------- |
+| `GET`/`PUT /admin/data/config`                   | Read / save the schedule (dates must be in order) |
+| `GET`/`POST /admin/data/categories`              | List all (archived too) / create                  |
+| `PUT`/`DELETE /admin/data/categories/{category}` | Edit (title, shortlist, archive …) / delete       |
+| `GET /admin/data/people`                         | Every person with status and merge target         |
+| `PUT /admin/data/people/{person}`                | Fix a name or year                                |
+| `POST /admin/data/people/status`                 | `{ ids, status }`: approve, hide, reset           |
+| `POST /admin/data/merges`                        | `{ sourceIds, targetId }`: merge duplicates       |
+| `DELETE /admin/data/merges/{person}`             | Undo a merge                                      |
+| `GET /admin/data/picks/{round}`                  | Every ballot of a round                           |
+| `GET`/`POST`/`DELETE /admin/data/results`        | Read / publish (counts on the server) / withdraw  |
+
+## Run it locally
+
+Install the framework tooling once:
+
+```sh
+curl -fsSL https://laravel.com/install.sh | sh
 ```
 
-To force demo mode even with keys present, build with `VITE_DEMO=true`.
+Then, with PostgreSQL running:
 
-## Publish on GitHub Pages (instead of Firebase Hosting)
-
-Firebase still stores the votes; GitHub Pages only serves the website at
-`https://<user>.github.io/AIT-Oscar/`. The workflow in `.github/workflows/deploy-pages.yml`
-tests, builds and publishes the site on every push to `main`.
-
-1. Do steps 1–6 of the Firebase setup above. You can skip step 8 (hosting).
-2. **GitHub → Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. **GitHub → Settings → Secrets and variables → Actions → New repository secret.** Add each value from your `.env.local`:
-   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`,
-   plus `VITE_RECAPTCHA_SITE_KEY` if you use App Check.
-4. **Firebase console → Authentication → Settings → Authorized domains → Add domain:** `<user>.github.io`.
-5. Publish the database security rules once (and again whenever `firestore.rules` changes):
-   ```powershell
-   bunx firebase deploy --only firestore:rules
-   ```
-6. Push to `main`, or run the workflow by hand under **Actions → Deploy to GitHub Pages → Run workflow**.
-   The address appears on the run's summary page.
-
-Notes:
-
-- GitHub Pages is free for public repositories. A private repo needs a paid GitHub plan.
-- GitHub Pages can't route every address to the app, so the workflow copies `index.html` to `404.html`.
-  Shared links such as `/AIT-Oscar/vote` still open, though the browser receives them as a "404" page.
-- The base path comes from the `BASE_PATH` variable (see `vite.config.ts`). Without it the build targets `/`,
-  so `bun run deploy` to Firebase Hosting keeps working.
-
-## Run locally with emulators (no Firebase project needed)
-
-```powershell
+```sh
+createdb winter_awards                 # or point DATABASE_URL in .env at any Postgres database
+cp .env.example .env                   # then set APP_KEY (laravel key:generate)
 bun install
-bun run emulators          # terminal 1: Auth + Firestore emulators, UI at http://localhost:4000
-bun run seed               # terminal 2: demo data, round 1 open (also: bun run seed vote / reveal)
-bun run dev:emu            # http://localhost:5173 and http://localhost:5173/admin
+bun run build                          # pages, JS and CSS into public/build
+cargo run -- migrate
+cargo run -- db:seed                   # an organiser account and sample categories and names
+cargo run                              # http://127.0.0.1:8000
 ```
 
-The emulator admin account is `admin@demo.test`. Its password is in `scripts/seed-emulator.mjs`. That account exists only in the local emulator.
+The seeder creates the organiser `admin@example.com` / `password` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding; **change it in production**) and a schedule where round 1 is open. `bun run dev` runs the server and asset watchers together.
 
-## Tests
+### Docker
 
-```powershell
-bun run test               # name matching, transliteration, tallies, ties, shortlist
-bun run test:rules         # 17 security-rule tests against the Firestore emulator (needs Java)
-bun run typecheck
+```sh
+cp .env.example .env     # set APP_KEY (and DB_PASSWORD if you like)
+docker compose up --build
+docker compose exec app app db:seed     # once: organiser account and sample data
 ```
 
-## Organiser checklist
+The container applies migrations on start. Postgres creates the `winter_awards` database only when its volume is empty: if you ran an earlier compose file, reset it with `docker compose down -v`.
 
-- [ ] Nominations added (5–10), with the teacher nomination set to _Teachers_
-- [ ] Schedule set: nominations, then final vote, then reveal (the reveal is usually the ceremony moment)
-- [ ] During round 1: approve names daily (People → Waiting) so they show up as suggestions
-- [ ] After round 1: People → Duplicates → merge, then Shortlist → save every nomination
-- [ ] After round 2: Results → **Publish results** (anytime before `revealAt`; republishing is fine)
-- [ ] At the ceremony: open `/results` on the big screen and break the seals one by one
+## Checks
 
-## Project layout
-
+```sh
+cargo test                    # unit tests (names, tally, phases) and HTTP feature tests
+cargo clippy --all-targets
+bun check                     # TypeScript's type checking
+bun run test                  # names / tally / phase helpers on the client
+bun run build
 ```
-src/lib/          firebase init, types, data access, name matching, tallies, phases
-src/pages/        Home, Nominate, Vote, Results (voter side)
-src/components/   NameInput (write-in + suggestions), Envelope (reveal), Countdown, Snowfall
-src/admin/        dashboard: Overview, Schedule, Nominations, People, Shortlist, Results
-firestore.rules   all access control
-tests/            security-rule tests
-scripts/          emulator seed
-```
+
+Rust tests need a reachable PostgreSQL (`DATABASE_URL`); each test runs on an isolated, rolled-back database.

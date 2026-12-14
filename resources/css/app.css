@@ -1,0 +1,10 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./voter.css";
+@import "./admin.css";
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';

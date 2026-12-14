@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: winter-awards-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_BASE_PATH: /app
+      APP_KEY: ${APP_KEY}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8000
+      DB_CONNECTION: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-laravel_pass}
+      DATABASE_URL: postgres://laravel:${DB_PASSWORD:-laravel_pass}@db:5432/winter_awards
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:19-alpine
+    container_name: winter-awards-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: winter_awards
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-laravel_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d winter_awards"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

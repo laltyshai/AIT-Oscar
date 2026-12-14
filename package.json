@@ -1,35 +1,38 @@
 {
   "name": "winter-awards",
   "private": true,
-  "version": "1.0.0",
   "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": "1.4.5"
+  },
   "scripts": {
-    "dev": "bun --bun vite",
-    "dev:emu": "bun --bun vite --mode emulator",
-    "build": "bun check && bun --bun vite build",
-    "preview": "bun --bun vite preview",
-    "typecheck": "bun check",
-    "test": "bun test src",
-    "test:rules": "bunx firebase emulators:exec --only firestore --project demo-winter-awards \"bun test tests\"",
-    "emulators": "bunx firebase emulators:start --project demo-winter-awards",
-    "seed": "bun scripts/seed-emulator.mjs",
-    "deploy": "bun run build && bunx firebase deploy"
+    "dev": "concurrently --kill-others --names server,queue,assets --prefix-colors blue,green,magenta \"bun run dev:server\" \"bun run dev:queue\" \"bun run dev:assets\"",
+    "dev:server": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
+    "dev:queue": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work\"",
+    "dev:assets": "concurrently --kill-others \"bun run dev:js\" \"bun run dev:css\"",
+    "dev:js": "bun build ./resources/js/app.tsx --outdir ./public/build --target browser --splitting --watch",
+    "dev:css": "bunx @tailwindcss/cli -i ./resources/css/app.css -o ./public/build/app.css --watch",
+    "build": "bun run generate:pages && bun run build:js && bun run build:css",
+    "generate:pages": "bun run scripts/generate-pages.ts",
+    "build:js": "bun build ./resources/js/app.tsx --outdir ./public/build --target browser --splitting --minify",
+    "build:css": "bunx @tailwindcss/cli -i ./resources/css/app.css -o ./public/build/app.css --minify",
+    "test": "bun test resources/js"
   },
   "dependencies": {
-    "firebase": "^13.4.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "@inertiajs/react": "^3.8.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^6.0.0",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@tailwindcss/cli": "^4.3.3",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "firebase-tools": "^15.38.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "concurrently": "^10.0.6",
+    "nodemon": "3.1.14",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
   }
 }
