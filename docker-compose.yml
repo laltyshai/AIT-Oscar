@@ -12,6 +12,8 @@ services:
       APP_DEBUG: "true"
       APP_BASE_PATH: /app
       APP_KEY: ${APP_KEY}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: 8000
       DB_CONNECTION: postgres
