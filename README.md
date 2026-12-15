@@ -103,9 +103,11 @@ The seeder creates the organiser `admin@example.com` / `password` (override with
 ### Docker
 
 ```sh
-cp .env.example .env     # set APP_KEY (and DB_PASSWORD if you like)
-docker compose up --build
+cp .env.example .env
+docker compose build
 docker compose exec app app db:seed     # once: organiser account and sample data
+docker compose run --rm --no-deps app app key:generate --show	  # generate APP_KEY. Copy and paste the output to the .env as APP_KEY
+docker compose up -d
 ```
 
 The container applies migrations on start. Postgres creates the `winter_awards` database only when its volume is empty: if you ran an earlier compose file, reset it with `docker compose down -v`.
